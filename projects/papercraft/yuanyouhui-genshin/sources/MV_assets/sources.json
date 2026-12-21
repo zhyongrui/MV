@@ -1,0 +1,172 @@
+[
+  {
+    "file": "characters/aether/01_portrait.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/portraitm",
+    "bytes": 674333,
+    "width": 1000,
+    "height": 1283,
+    "number": 1,
+    "label": "空：透明底全身立绘",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/aether/02_face.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/icon-big-aether",
+    "bytes": 79740,
+    "width": 226,
+    "height": 256,
+    "number": 2,
+    "label": "空：头像",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/aether/03_profile.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/icon-side-aether",
+    "bytes": 25503,
+    "width": 109,
+    "height": 135,
+    "number": 3,
+    "label": "空：侧面头像",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/yoimiya/01_splash.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/gacha-splash",
+    "bytes": 1206491,
+    "width": 1138,
+    "height": 933,
+    "number": 4,
+    "label": "宵宫：祈愿立绘及烟花造型",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/yoimiya/02_portrait.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/portrait",
+    "bytes": 114319,
+    "width": 768,
+    "height": 935,
+    "number": 5,
+    "label": "宵宫：透明底立绘",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/yoimiya/03_card.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/gacha-card",
+    "bytes": 627712,
+    "width": 320,
+    "height": 1024,
+    "number": 6,
+    "label": "宵宫：角色卡",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "characters/yoimiya/04_face.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/icon-big",
+    "bytes": 100689,
+    "width": 256,
+    "height": 256,
+    "number": 7,
+    "label": "宵宫：头像",
+    "source_page": "https://github.com/genshindev/api"
+  },
+  {
+    "file": "scenery/01_inazuma_day.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210715/2021071516521972191.jpg",
+    "label": "稻妻官网白天背景",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 152389,
+    "width": 1920,
+    "height": 1080,
+    "number": 8
+  },
+  {
+    "file": "scenery/02_inazuma_dusk.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210715/2021071516524062780.jpg",
+    "label": "稻妻官网黄昏背景",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 141283,
+    "width": 1920,
+    "height": 1080,
+    "number": 9
+  },
+  {
+    "file": "scenery/03_inazuma_panorama.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210719/2021071920203256336.jpg",
+    "label": "稻妻地区全景",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 264848,
+    "width": 1920,
+    "height": 1080,
+    "number": 10
+  },
+  {
+    "file": "scenery/04_ritou.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619015166388.jpg",
+    "label": "Ritou",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 316029,
+    "width": 640,
+    "height": 355,
+    "number": 11
+  },
+  {
+    "file": "scenery/05_inazuma_city.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619022571627.jpg",
+    "label": "Inazuma City",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 245412,
+    "width": 640,
+    "height": 355,
+    "number": 12
+  },
+  {
+    "file": "scenery/06_chinju_forest.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619023818196.jpg",
+    "label": "Chinju Forest",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 245293,
+    "width": 640,
+    "height": 355,
+    "number": 13
+  },
+  {
+    "file": "scenery/07_narukami_shrine.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619024969516.jpg",
+    "label": "Grand Narukami Shrine",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 273014,
+    "width": 640,
+    "height": 355,
+    "number": 14
+  },
+  {
+    "file": "scenery/12_nazuchi_beach.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619040665249.jpg",
+    "label": "Nazuchi Beach",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 204242,
+    "width": 640,
+    "height": 355,
+    "number": 15
+  },
+  {
+    "file": "characters/yoimiya/05_official_desktop.png",
+    "url": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/593e6a6d5d8836ca2ab5c27a98593e58_2669475025677636265.png",
+    "label": "宵宫官网横版立绘",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 502627,
+    "width": 2454,
+    "height": 1320,
+    "number": 16
+  },
+  {
+    "file": "characters/yoimiya/06_official_mobile.png",
+    "url": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/06/29/477828c8143db56cf4bf8f4794dc366a_6260604716479682113.png",
+    "label": "宵宫官网竖版立绘",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 255439,
+    "width": 960,
+    "height": 1624,
+    "number": 17
+  }
+]

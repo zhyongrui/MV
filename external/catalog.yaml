@@ -1,0 +1,41 @@
+schema_version: 1
+description: >-
+  External projects collected for this workspace. Search tags and suitable_for before starting a new visual,
+  animation, or music-video task.
+projects:
+  - id: papercraft
+    name: xikhar/papercraft
+    local_path: external/papercraft
+    source_url: https://github.com/xikhar/papercraft
+    branch: main
+    upstream_commit: d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b
+    retrieved_at: 2026-12-21T02:45:10Z
+    skill_path: external/papercraft/skills/papercraft/SKILL.md
+    license: MIT
+    used_by:
+      - projects/yuanyouhui-genshin/papercraft-mv
+    tags:
+      - papercraft
+      - pop-up
+      - paper-diorama
+      - three.js
+      - 3d
+      - animation
+      - music-video
+      - web
+    suitable_for:
+      - code-built music videos with a handmade paper or pop-up look
+      - interactive 3D dioramas, scenes, games, and web pages
+      - vertical reels, square posts, 16:9 films, and 4K renders
+      - paper cutouts, hinged cards, layered prints, and tilt-shift miniature scenes
+    entrypoints:
+      skill: external/papercraft/skills/papercraft/SKILL.md
+      3d_template: external/papercraft/skills/papercraft/assets/templates/popup-3d/
+      2d_template: external/papercraft/skills/papercraft/assets/templates/popup-2d/
+      renderer: external/papercraft/skills/papercraft/scripts/capture.py
+      gallery: external/papercraft/skills/papercraft/assets/gallery/index.html
+    integration:
+      - Read the skill before using the kit.
+      - Copy the needed lib/ files and a template harness into the project that will ship the scene.
+      - Keep project-specific scenes under projects/<project>/papercraft-mv/; do not edit this upstream checkout.
+      - Update this record after a deliberate upstream pull so the commit stays auditable.

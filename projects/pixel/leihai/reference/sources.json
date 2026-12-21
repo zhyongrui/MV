@@ -1,0 +1,44 @@
+{
+  "provided_on": "2026-11-25",
+  "provider": "user",
+  "share_url": "https://v.douyin.com/Cwy-7KUl1xk/",
+  "video_url": "https://www.douyin.com/video/7709109903416175818",
+  "share_author_as_provided": "CR7",
+  "share_title_as_provided": "没想到央视会配《泪海》",
+  "visible_program_title": "天下足球 / C罗：孤勇者",
+  "broadcast_date": null,
+  "original_files": [
+    {
+      "original_filename": "没想到央视会配《泪海》 #C罗 #C罗退役 #葡萄牙 #央视 - 抖音.mp4",
+      "path": "original/cr7-leihai-audio-only.mp4",
+      "bytes": 1994140,
+      "sha256": "2fc21008924ea670ef1a1517b6bdd238e4498ec3e35ab7be994f31636f57d1ac"
+    },
+    {
+      "original_filename": "没想到央视会配《泪海》 #C罗 #C罗退役 #葡萄牙 #央视 - 抖音(1).mp4",
+      "path": "original/cr7-leihai-video-only.mp4",
+      "bytes": 33570251,
+      "sha256": "e587ac90dd7715113f1aa26c466c7f039b9219a1d8bb7ea8f3f9fb9b74f5e5be"
+    }
+  ],
+  "derivatives": [
+    {
+      "path": "cr7-leihai-douyin.mp4",
+      "method": "ffmpeg stream copy: video from video-only input, audio from audio-only input; no re-encoding",
+      "duration_sec": 252.166016
+    },
+    {
+      "path": "cr7-leihai-douyin-audio.m4a",
+      "method": "AAC audio stream copy from original audio-only MP4"
+    },
+    {
+      "paths": [
+        "cr7-leihai-contact-sheet.jpg",
+        "cr7-leihai-contact-01.jpg",
+        "cr7-leihai-contact-02.jpg",
+        "cr7-leihai-contact-03.jpg"
+      ],
+      "method": "ffmpeg fps sampling; detailed contact sheet labels approximate 4-second sampling-bin centers"
+    }
+  ]
+}

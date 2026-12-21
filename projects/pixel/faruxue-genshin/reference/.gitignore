@@ -1,0 +1,5 @@
+# 下载工具的详细元数据含临时媒体地址；保留精简的 sources.json 即可
+official_pv/**/*.info.json
+official_pv/**/*.description
+*.part
+*.ytdl

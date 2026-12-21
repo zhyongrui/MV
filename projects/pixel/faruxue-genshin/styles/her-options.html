@@ -1,0 +1,272 @@
+<!doctype html>
+<!--
+  《发如雪》她（2P）的形象三选一（原创，像素风）。每列上为近景胸像，下为远景全身（约 3.3 头身）。
+  甲 发如雪：银白长发（呼应歌名）、半束发、发后系一只朱红发带结；月白襦裙、白毛领短斗篷。
+  乙 江湖侠女：黑发高髻插银簪、短刘海；青灰劲装、护腕，和他是同路人；发簪上一缕红。
+  丙 提灯闺秀：黑发垂髻、银步摇；藕荷色衣；提一盏暖灯。
+  共同的脸：圆一点的下巴、大一些的眼、细弯眉、淡腮红。全片唯一强调色仍是朱红——那条后来系在他斗笠上的发带。
+-->
+<html lang="zh-CN"><head><meta charset="UTF-8" />
+<script src="../mv/kit.js"></script>
+<style>html, body { margin: 0; overflow: hidden; background: #000; }</style>
+</head><body><script>
+(() => {
+'use strict';
+const W = 1920, H = 1080, LW = 320, LH = 180, NPX = LW * LH;
+const FONT_URL = 'https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-proportional-sc@5.3.0/files/fusion-pixel-12px-proportional-sc-latin-400-normal.woff2';
+const LABELS = ['甲 发如雪', '乙 江湖侠女', '丙 提灯闺秀'];
+
+const PAL = [
+  '#0e1120', // 0 墨：轮廓
+  '#121830', '#19223f', '#222d52', '#2e3b66', // 1-4 夜
+  '#7f8db6', '#b4c0de', '#e8eef9',            // 5-7 雪：暗、中、亮
+  '#17161f', '#3a4062',                       // 8 头发、9 头发光泽
+  '#f4dccb', '#d9a996', '#b77f6f',            // 10 皮肤、11 皮肤暗、12 皮肤最暗（鼻影）
+  '#2a2238', '#ffffff', '#f2efe8',            // 13 眼、14 高光、15 白（眼白、领口）
+  '#c23b30', '#8e2a24',                       // 16 朱红、17 朱红暗
+  '#e4e2dc', '#b9bccb', '#8c90a3',            // 18-20 白衣：亮、中、暗
+  '#1b1c26', '#2c2e3e', '#444761',            // 21-23 墨袍
+  '#c9cfdb', '#8e95a8',                       // 24 银、25 银暗
+  '#3f5b5f', '#2a4044', '#5d7c7d',            // 26-28 青灰袍
+  '#c2a878', '#8a7552', '#5e4f38',            // 29-31 斗笠草色
+  '#c49a52', '#7c5a26',                       // 32 葫芦、33 葫芦暗
+  '#3a2e3c',                                  // 34 腰带
+  '#b06a63',                                  // 35 唇
+  '#e9dcc0', '#3a2a1e',                       // 36 标签底、37 标签字
+  '#eef1f7', '#c3cadb', '#8f98b2',            // 38-40 银白发：亮、中、暗
+  '#dfe7f1', '#aebbd0', '#7f8ca6',            // 41-43 月白襦裙
+  '#c9b8d8', '#9c89b0', '#6d5e82',            // 44-46 藕荷色衣
+  '#eda4aa', '#d8606a',                       // 47 腮红、48 唇
+  '#f2d690', '#c49a52',                       // 49 灯光、50 灯暖
+];
+const RGB = PAL.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+
+const BF = new Uint8Array(NPX);
+function px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= LW || y >= LH) return; BF[y * LW + x] = c; }
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bt = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+function dith(r, v, x, y) { const n = r.length - 1; if (v <= 0) return r[0]; if (v >= n) return r[n]; const k = Math.floor(v); return v - k > bt(x, y) ? r[k + 1] : r[k]; }
+const { clamp } = MV;
+
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const KEY = (x, y) => ((y + 1024) << 12) | (x + 1024);
+function Comp() { this.m = new Map(); }
+Comp.prototype.add = function (cells, outline) {
+  if (outline !== undefined) {
+    const own = new Set(); for (const [x, y] of cells) own.add(KEY(x, y));
+    for (const [x, y] of cells) for (const [dx, dy] of N4) { const k = KEY(x + dx, y + dy); if (!own.has(k)) this.m.set(k, outline); }
+  }
+  for (const [x, y, c] of cells) this.m.set(KEY(x, y), c);
+  return this;
+};
+Comp.prototype.dot = function (list, c) { for (const [x, y] of list) this.m.set(KEY(Math.round(x), Math.round(y)), c); return this; };
+Comp.prototype.blit = function () { for (const [k, c] of this.m) px((k & 4095) - 1024, (k >> 12) - 1024, c); };
+function poly(pts, c) {
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const out = [];
+  for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
+    const cy = y + 0.5, xs = [];
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > cy) !== (yj > cy)) xs.push(xi + ((cy - yi) / (yj - yi)) * (xj - xi));
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - 0.5); x + 0.5 < xs[k + 1]; x++) out.push([x, y, typeof c === 'function' ? c(x, y) : c]);
+  }
+  return out;
+}
+function disc(cx, cy, r, c) {
+  const out = [];
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++)
+    if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) out.push([x, y, typeof c === 'function' ? c(x, y) : c]);
+  return out;
+}
+function cap(x0, y0, x1, y1, r, c) {
+  const out = [], vx = x1 - x0, vy = y1 - y0, L2 = vx * vx + vy * vy || 1;
+  for (let y = Math.floor(Math.min(y0, y1) - r); y <= Math.ceil(Math.max(y0, y1) + r); y++)
+    for (let x = Math.floor(Math.min(x0, x1) - r); x <= Math.ceil(Math.max(x0, x1) + r); x++) {
+      const u = clamp(((x + 0.5 - x0) * vx + (y + 0.5 - y0) * vy) / L2), ex = x + 0.5 - (x0 + u * vx), ey = y + 0.5 - (y0 + u * vy);
+      if (ex * ex + ey * ey <= r * r) out.push([x, y, typeof c === 'function' ? c(u, x, y) : c]);
+    }
+  return out;
+}
+const line = (x0, y0, x1, y1) => { const out = [], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) out.push([Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]); return out; };
+
+// ───────── 背景：雪夜 ─────────
+function bg() {
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) px(x, y, dith([1, 2, 3, 4], (y / LH) * 3.2, x, y));
+  for (let y = 168; y < LH; y++) for (let x = 0; x < LW; x++) px(x, y, dith([5, 6, 7], 0.8 + (y - 168) / 8, x, y));
+  const r = MV.rng('flakes');
+  for (let i = 0; i < 70; i++) { const x = Math.floor(r() * LW), y = Math.floor(r() * 166); px(x, y, r() < 0.3 ? 7 : 5); }
+  for (const x of [106, 213]) for (let y = 6; y < 166; y += 2) px(x, y, 3);
+}
+
+// ───────── 她的脸 ─────────
+function faceF(C, fx, fy) {
+  const F = [[-10, -12], [10, -12], [11, -2], [10, 6], [6, 12], [2, 15], [0, 15.5], [-2, 15], [-6, 12], [-10, 6], [-11, -2]];
+  C.add(poly(F.map(([x, y]) => [fx + x, fy + y]), (x, y) => (x - fx > 8 || (x - fx > 5 && y > fy + 10) ? 11 : 10)), 0);
+  C.add(poly([[fx - 4, fy + 13], [fx + 4, fy + 13], [fx + 5, fy + 22], [fx - 5, fy + 22]], (x) => (x > fx + 1 ? 11 : 10)), 0);
+  for (const s of [-1, 1]) {
+    const ex = fx + s * 5.5 | 0, ey = fy + 2;
+    C.dot([[ex - 2 * s, ey], [ex - 2 * s, ey + 1], [ex + 2 * s, ey + 1]], 15);
+    C.dot([[ex - s, ey - 1], [ex, ey - 1], [ex + s, ey - 1], [ex - s, ey], [ex, ey], [ex + s, ey], [ex - s, ey + 1], [ex, ey + 1], [ex + s, ey + 1], [ex, ey + 2]], 13);
+    C.dot([[ex, ey - 1], [ex + s, ey + 1]], 14);
+    C.dot([[ex - 2 * s, ey - 1], [ex - s, ey - 2], [ex, ey - 2], [ex + s, ey - 2], [ex + 2 * s, ey - 2], [ex + 3 * s, ey - 1], [ex + 4 * s, ey - 1], [ex + 2 * s, ey - 3], [ex + 3 * s, ey - 2]], 0);   // 上睫毛，外角长一点
+    C.dot([[ex - s, ey + 3], [ex, ey + 3]], 11);
+    C.dot([[ex - 2 * s, ey - 5], [ex - s, ey - 6], [ex, ey - 6], [ex + s, ey - 6], [ex + 2 * s, ey - 6], [ex + 3 * s, ey - 5]], 9);   // 细弯眉
+    C.dot([[ex + s, ey + 5], [ex + 2 * s, ey + 5]], 47);                                             // 腮红
+  }
+  C.dot([[fx, fy + 7]], 11);
+  C.dot([[fx - 1, fy + 10], [fx, fy + 10], [fx + 1, fy + 10]], 48);
+}
+
+function bustA(cx, top) {               // 甲 发如雪
+  const fx = cx, fy = top + 34, C = new Comp();
+  C.add(poly([[fx - 14, fy - 14], [fx + 14, fy - 14], [fx + 18, fy + 10], [fx + 21, fy + 40], [fx + 18, fy + 50], [fx + 13, fy + 46], [fx + 8, fy + 50], [fx - 8, fy + 50], [fx - 13, fy + 46], [fx - 18, fy + 50], [fx - 21, fy + 40], [fx - 18, fy + 10]], (x, y) => (x > fx + 15 || (y > fy + 30 && (x + y) % 9 === 0) ? 40 : 39)), 0);   // 披到背后的长发，发尾分几绺
+  C.add(cap(fx + 13, fy - 14, fx + 19, fy - 12, 2, 16), 0);                                        // 发后的朱红结
+  C.add(cap(fx + 18, fy - 12, fx + 24, fy + 2, 0.9, (u) => (u > 0.6 ? 17 : 16)), 0);
+  C.add(cap(fx + 18, fy - 11, fx + 21, fy + 6, 0.9, (u) => (u > 0.6 ? 17 : 16)), 0);
+  C.add(poly([[fx - 7, fy + 19], [fx + 7, fy + 19], [fx + 24, fy + 30], [fx + 28, fy + 54], [fx - 28, fy + 54], [fx - 24, fy + 30]], (x) => (x > fx + 14 ? 42 : 41)), 0);
+  C.dot(line(fx - 7, fy + 20, fx + 3, fy + 34), 42); C.dot(line(fx + 7, fy + 20, fx - 1, fy + 30), 43);
+  C.add(poly([[fx - 26, fy + 26], [fx - 7, fy + 18], [fx - 3, fy + 23], [fx - 18, fy + 33], [fx - 28, fy + 33]], (x, y) => ((x + y) % 4 === 0 ? 39 : 38)), 0);    // 白毛领
+  C.add(poly([[fx + 26, fy + 26], [fx + 7, fy + 18], [fx + 3, fy + 23], [fx + 18, fy + 33], [fx + 28, fy + 33]], (x, y) => ((x + y) % 4 === 0 ? 39 : 38)), 0);
+  faceF(C, fx, fy);
+  // 银白刘海：齐眉、中间分开一点，两侧长鬓垂过肩
+  C.add(poly([[fx - 13, fy - 2], [fx - 12, fy - 15], [fx - 5, fy - 21], [fx + 5, fy - 21], [fx + 12, fy - 15], [fx + 13, fy - 2], [fx + 10, fy - 4], [fx + 8, fy - 2], [fx + 5, fy - 4], [fx + 2, fy - 3], [fx, fy - 6], [fx - 2, fy - 3], [fx - 5, fy - 4], [fx - 8, fy - 2], [fx - 10, fy - 4]], (x, y) => (y === fy - 16 && Math.abs(x - fx + 3) < 5 ? 38 : x > fx + 6 ? 40 : 39)), 0);
+  // 两侧长鬓：上宽下尖、往外飘一点，不描内轮廓
+  C.add(poly([[fx - 13, fy - 8], [fx - 9, fy - 6], [fx - 9, fy + 12], [fx - 11, fy + 30], [fx - 14, fy + 34], [fx - 16, fy + 20], [fx - 15, fy + 4]], (x, y) => (x < fx - 13 ? 40 : (y % 7 === 0 ? 40 : 39))));
+  C.add(poly([[fx + 13, fy - 8], [fx + 9, fy - 6], [fx + 9, fy + 12], [fx + 11, fy + 30], [fx + 14, fy + 34], [fx + 16, fy + 20], [fx + 15, fy + 4]], (x, y) => (x > fx + 12 ? 40 : (y % 7 === 0 ? 40 : 39))));
+  C.dot(line(fx - 10, fy + 6, fx - 12, fy + 28), 40); C.dot(line(fx + 10, fy + 6, fx + 12, fy + 28), 40);
+  C.dot(line(fx - 6, fy - 19, fx + 2, fy - 21), 38);                                                                 // 头顶一道光
+  C.dot(line(fx + 8, fy - 19, fx + 14, fy - 14), 24);                                                                // 银簪斜插在脑后
+  C.blit();
+}
+function bustB(cx, top) {               // 乙 江湖侠女
+  const fx = cx, fy = top + 34, C = new Comp();
+  C.add(poly([[fx - 7, fy + 19], [fx + 7, fy + 19], [fx + 24, fy + 30], [fx + 28, fy + 54], [fx - 28, fy + 54], [fx - 24, fy + 30]], (x) => (x > fx + 14 ? 27 : x < fx - 16 ? 28 : 26)), 0);
+  C.add(poly([[fx - 6, fy + 19], [fx + 6, fy + 19], [fx, fy + 29]], 15));
+  C.dot(line(fx - 7, fy + 20, fx + 1, fy + 32), 28); C.dot(line(fx + 7, fy + 20, fx + 1, fy + 32), 27);
+  C.dot(line(fx - 26, fy + 36, fx + 24, fy + 36), 34);
+  faceF(C, fx, fy);
+  C.add(poly([[fx - 13, fy + 2], [fx - 12, fy - 15], [fx - 5, fy - 21], [fx + 5, fy - 21], [fx + 12, fy - 15], [fx + 13, fy + 2], [fx + 10, fy - 6], [fx + 6, fy - 7], [fx + 3, fy - 5], [fx, fy - 8], [fx - 3, fy - 6], [fx - 6, fy - 7], [fx - 10, fy - 5]], (x, y) => (y === fy - 17 && x > fx - 8 && x < fx ? 9 : 8)), 0);
+  C.add(disc(fx, fy - 25, 6, (x, y) => (x < fx - 2 && y < fy - 26 ? 9 : 8)), 0);                                      // 高髻
+  C.dot(line(fx - 11, fy - 26, fx + 9, fy - 22), 24);
+  C.add(cap(fx + 9, fy - 22, fx + 13, fy - 12, 0.8, (u) => (u > 0.6 ? 17 : 16)), 0);                                 // 簪上一缕红
+  C.blit();
+}
+function bustC(cx, top) {               // 丙 提灯闺秀
+  const fx = cx, fy = top + 34, C = new Comp();
+  C.add(poly([[fx - 15, fy - 8], [fx + 15, fy - 8], [fx + 20, fy + 48], [fx - 20, fy + 48]], 8), 0);
+  C.add(poly([[fx - 7, fy + 19], [fx + 7, fy + 19], [fx + 24, fy + 30], [fx + 28, fy + 54], [fx - 28, fy + 54], [fx - 24, fy + 30]], (x) => (x > fx + 14 ? 45 : 44)), 0);
+  C.add(poly([[fx - 6, fy + 19], [fx + 6, fy + 19], [fx, fy + 30]], 15));
+  C.dot(line(fx - 7, fy + 20, fx + 1, fy + 33), 46); C.dot(line(fx + 7, fy + 20, fx + 1, fy + 33), 45);
+  // 提灯：暖光照亮半边
+  C.add(cap(fx + 22, fy + 22, fx + 22, fy + 32, 0.6, 31));
+  C.add(disc(fx + 22, fy + 39, 6, (x, y) => (x === fx + 22 || (y - fy) % 4 === 3 ? 50 : 49)), 0);   // 圆纸灯笼
+  C.dot([[fx + 21, fy + 32], [fx + 22, fy + 32], [fx + 23, fy + 32], [fx + 21, fy + 46], [fx + 22, fy + 46], [fx + 23, fy + 46]], 31);
+  faceF(C, fx, fy);
+  for (const [k, c] of C.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; if (c === 10 && x >= fx + 9) C.m.set(k, 49); }   // 灯光只勾一道脸侧
+  C.add(poly([[fx - 13, fy + 4], [fx - 12, fy - 15], [fx - 5, fy - 21], [fx + 5, fy - 21], [fx + 12, fy - 15], [fx + 13, fy + 4], [fx + 9, fy - 4], [fx + 4, fy - 6], [fx, fy - 9], [fx - 4, fy - 6], [fx - 9, fy - 4]], (x, y) => (y === fy - 17 && x > fx - 8 && x < fx ? 9 : 8)), 0);
+  C.add(disc(fx - 11, fy - 20, 4.5, 8), 0); C.add(disc(fx + 11, fy - 20, 4.5, 8), 0);                                 // 两侧垂髻
+  C.dot(line(fx + 8, fy - 22, fx + 15, fy - 26), 24);                                                                // 银步摇
+  C.dot([[fx + 15, fy - 25], [fx + 15, fy - 24], [fx + 16, fy - 23], [fx + 16, fy - 22], [fx + 15, fy - 21]], 25);
+  C.dot([[fx - 13, fy - 23], [fx - 12, fy - 23], [fx - 11, fy - 22]], 16);                                            // 髻上一点红绳
+  C.blit();
+}
+
+// ───────── 远景全身（约 3.3 头身）─────────
+function headF(C, cx, hy) {
+  C.add(poly([[cx - 5, hy - 4], [cx + 5, hy - 4], [cx + 5, hy + 2], [cx + 3, hy + 5], [cx, hy + 6], [cx - 3, hy + 5], [cx - 5, hy + 2]], (x) => (x > cx + 2 ? 11 : 10)), 0);
+  C.dot([[cx - 3, hy + 1], [cx - 2, hy + 1], [cx + 2, hy + 1], [cx + 3, hy + 1], [cx - 3, hy + 2], [cx + 3, hy + 2]], 13);
+  C.dot([[cx - 4, hy + 3], [cx + 4, hy + 3]], 47);
+}
+// 襦裙：窄肩、高腰、裙摆散开；两袖垂下
+function dress(C, cx, hy, foot, lit, dark, sash) {
+  C.add(cap(cx - 7, hy + 8, cx - 9, hy + 22, 2.4, (u) => (u > 0.92 ? 10 : dark)), 0);
+  C.add(cap(cx + 7, hy + 8, cx + 9, hy + 22, 2.4, (u) => (u > 0.92 ? 10 : dark)), 0);
+  C.add(poly([[cx - 6, hy + 7], [cx + 6, hy + 7], [cx + 5, hy + 15], [cx + 11, foot - 1], [cx - 11, foot - 1], [cx - 5, hy + 15]], (x, y) => (y === hy + 14 || y === hy + 15 ? sash : x > cx + 4 ? dark : lit)), 0);
+  C.dot(line(cx - 3, hy + 8, cx + 2, hy + 13), dark);
+  C.dot(line(cx - 3, hy + 18, cx - 6, foot - 2), dark);
+  C.dot(line(cx + 2, hy + 18, cx + 4, foot - 2), dark);
+}
+function figA(cx, foot) {
+  const C = new Comp(), hy = foot - 44;
+  C.add(poly([[cx - 7, hy - 2], [cx + 7, hy - 2], [cx + 8, hy + 22], [cx - 8, hy + 22]], 39), 0);
+  dress(C, cx, hy, foot, 41, 42, 16);
+  C.add(poly([[cx - 10, hy + 9], [cx - 3, hy + 6], [cx - 2, hy + 9], [cx - 9, hy + 11]], 38), 0);
+  C.add(poly([[cx + 10, hy + 9], [cx + 3, hy + 6], [cx + 2, hy + 9], [cx + 9, hy + 11]], 38), 0);
+  headF(C, cx, hy);
+  C.add(poly([[cx - 6, hy + 4], [cx - 6, hy - 6], [cx - 2, hy - 9], [cx + 2, hy - 9], [cx + 6, hy - 6], [cx + 6, hy + 4], [cx + 4, hy - 2], [cx, hy - 3], [cx - 4, hy - 2]], 39), 0);
+  C.add(cap(cx + 5, hy - 6, cx + 10, hy + 2, 0.7, 16));
+  C.blit();
+}
+function figB(cx, foot) {
+  const C = new Comp(), hy = foot - 44;
+  C.add(cap(cx - 7, hy + 8, cx - 9, hy + 22, 2.2, (u) => (u > 0.75 ? 21 : 27)), 0);
+  C.add(cap(cx + 7, hy + 8, cx + 9, hy + 22, 2.2, (u) => (u > 0.75 ? 21 : 27)), 0);
+  C.add(poly([[cx - 6, hy + 7], [cx + 6, hy + 7], [cx + 5, hy + 18], [cx + 8, hy + 30], [cx - 8, hy + 30], [cx - 5, hy + 18]], (x, y) => (y === hy + 17 ? 34 : x > cx + 3 ? 27 : 26)), 0);
+  C.add(cap(cx - 3, hy + 30, cx - 3, foot - 2, 1.6, 21), 0); C.add(cap(cx + 3, hy + 30, cx + 3, foot - 2, 1.6, 21), 0);
+  headF(C, cx, hy);
+  C.add(poly([[cx - 6, hy], [cx - 6, hy - 6], [cx - 2, hy - 9], [cx + 2, hy - 9], [cx + 6, hy - 6], [cx + 6, hy], [cx + 3, hy - 3], [cx - 3, hy - 3]], 8), 0);
+  C.add(disc(cx, hy - 11, 3, 8), 0);
+  C.add(cap(cx + 3, hy - 11, cx + 6, hy - 6, 0.6, 16));
+  C.blit();
+}
+function figC(cx, foot) {
+  const C = new Comp(), hy = foot - 44;
+  C.add(poly([[cx - 7, hy - 2], [cx + 7, hy - 2], [cx + 8, hy + 18], [cx - 8, hy + 18]], 8), 0);
+  dress(C, cx, hy, foot, 44, 45, 46);
+  C.add(cap(cx + 11, hy + 20, cx + 11, hy + 26, 0.5, 31));
+  C.add(poly([[cx + 9, hy + 26], [cx + 14, hy + 26], [cx + 14, hy + 32], [cx + 9, hy + 32]], 49), 0);
+  headF(C, cx, hy);
+  C.add(poly([[cx - 6, hy + 3], [cx - 6, hy - 6], [cx - 2, hy - 9], [cx + 2, hy - 9], [cx + 6, hy - 6], [cx + 6, hy + 3], [cx + 3, hy - 3], [cx - 3, hy - 3]], 8), 0);
+  C.add(disc(cx - 6, hy - 8, 2.2, 8), 0); C.add(disc(cx + 6, hy - 8, 2.2, 8), 0);
+  C.blit();
+}
+
+// ───────── 标签 ─────────
+const GLYPHS = {};
+function buildGlyphs(family) {
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  for (const ch of new Set(Array.from(LABELS.join('')))) {
+    g.clearRect(0, 0, 32, 32); g.fillStyle = '#fff'; g.textBaseline = 'top'; g.font = `12px ${family}`; g.fillText(ch, 2, 2);
+    const adv = Math.round(g.measureText(ch).width), d = g.getImageData(0, 0, 32, 32).data, bits = [];
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (d[(y * 32 + x) * 4 + 3] > 127) bits.push([x - 2, y - 2]);
+    GLYPHS[ch] = { adv: Math.max(adv, 4), bits };
+  }
+}
+function label(s, cx, y) {
+  const w = Array.from(s).reduce((a, ch) => a + (GLYPHS[ch] ? GLYPHS[ch].adv : 4), 0);
+  let x = Math.round(cx - w / 2);
+  for (let j = -2; j < 13; j++) for (let i = -4; i < w + 4; i++) px(x + i, y + j, (j === -2 || j === 12 || i === -4 || i === w + 3) ? 0 : 36);
+  for (const ch of s) { const g = GLYPHS[ch]; if (g) for (const [gx, gy] of g.bits) px(x + gx, y + gy, 37); x += g ? g.adv : 4; }
+}
+
+function compose() {
+  bg();
+  const COLS = [53, 160, 267];
+  bustA(COLS[0], 6); bustB(COLS[1], 6); bustC(COLS[2], 6);
+  label(LABELS[0], COLS[0], 100); label(LABELS[1], COLS[1], 100); label(LABELS[2], COLS[2], 100);
+  figA(COLS[0], 168); figB(COLS[1], 168); figC(COLS[2], 168);
+}
+
+const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH;
+const ctx = cv.getContext('2d'), IMG = ctx.createImageData(LW, LH);
+MV.page({
+  W, H, fps: 30, duration: 1,
+  draw: (g) => {
+    compose();
+    for (let i = 0; i < NPX; i++) { const c = RGB[BF[i]]; IMG.data[i * 4] = c[0]; IMG.data[i * 4 + 1] = c[1]; IMG.data[i * 4 + 2] = c[2]; IMG.data[i * 4 + 3] = 255; }
+    ctx.putImageData(IMG, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, W, H);
+  },
+  ready: async () => {
+    let family = '"PixelZH"';
+    try { const ff = new FontFace('PixelZH', `url(${FONT_URL})`); await ff.load(); document.fonts.add(ff); }
+    catch (e) { MV.fail('像素字体没加载上'); family = 'sans-serif'; }
+    buildGlyphs(family);
+  },
+});
+})();
+</script></body></html>

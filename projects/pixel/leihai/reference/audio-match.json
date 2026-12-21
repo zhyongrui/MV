@@ -1,0 +1,82 @@
+{
+  "method": "4 kHz mono PCM, 10-second windows, normalized cross-correlation; maxima are candidates, low correlation is not reliable alignment",
+  "matches": [
+    {
+      "reference_start_sec": 0,
+      "window_sec": 10,
+      "song_start_sec": 0.166,
+      "correlation": 0.1149,
+      "song_minus_reference_sec": 0.166
+    },
+    {
+      "reference_start_sec": 20,
+      "window_sec": 10,
+      "song_start_sec": 20.195,
+      "correlation": 0.1154,
+      "song_minus_reference_sec": 0.195
+    },
+    {
+      "reference_start_sec": 40,
+      "window_sec": 10,
+      "song_start_sec": 40.197,
+      "correlation": 0.0833,
+      "song_minus_reference_sec": 0.197
+    },
+    {
+      "reference_start_sec": 60,
+      "window_sec": 10,
+      "song_start_sec": 60.198,
+      "correlation": 0.1441,
+      "song_minus_reference_sec": 0.198
+    },
+    {
+      "reference_start_sec": 80,
+      "window_sec": 10,
+      "song_start_sec": 80.202,
+      "correlation": 0.2102,
+      "song_minus_reference_sec": 0.202
+    },
+    {
+      "reference_start_sec": 100,
+      "window_sec": 10,
+      "song_start_sec": 100.201,
+      "correlation": 0.2609,
+      "song_minus_reference_sec": 0.201
+    },
+    {
+      "reference_start_sec": 120,
+      "window_sec": 10,
+      "song_start_sec": 120.204,
+      "correlation": 0.2009,
+      "song_minus_reference_sec": 0.204
+    },
+    {
+      "reference_start_sec": 150,
+      "window_sec": 10,
+      "song_start_sec": 150.206,
+      "correlation": 0.188,
+      "song_minus_reference_sec": 0.206
+    },
+    {
+      "reference_start_sec": 180,
+      "window_sec": 10,
+      "song_start_sec": 180.209,
+      "correlation": 0.0828,
+      "song_minus_reference_sec": 0.209
+    },
+    {
+      "reference_start_sec": 210,
+      "window_sec": 10,
+      "song_start_sec": 210.204,
+      "correlation": 0.2439,
+      "song_minus_reference_sec": 0.204
+    },
+    {
+      "reference_start_sec": 235,
+      "window_sec": 10,
+      "song_start_sec": 235.213,
+      "correlation": 0.1167,
+      "song_minus_reference_sec": 0.213
+    }
+  ]
+}

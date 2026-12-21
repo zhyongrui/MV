@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>《泪海》像素 MV · 第一轮样片</title>
+  <script src="song.js"></script>
+  <script src="lyrics.js"></script>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #101828; }
+    canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; }
+  </style>
+</head>
+<body>
+<canvas id="screen" width="1920" height="1080"></canvas>
+<script>
+(() => {
+  'use strict';
+
+  const screen = document.getElementById('screen');
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 180;
+  const g = canvas.getContext('2d', { alpha: false });
+  const output = screen.getContext('2d', { alpha: false });
+  const LW = 320;
+  const LH = 180;
+  const DURATION = 302.28;
+  const SAMPLE_START = 101.8;
+  const SAMPLE_END = 121.06;
+  const query = new URLSearchParams(location.search);
+  const paletteName = query.get('style') || 'lowlight';
+
+  window.MV = { W: 1920, H: 1080, duration: DURATION };
+  window.sceneReady = true;
+
+  const PAL = {
+    lowlight: {
+      sky: '#101828', sky2: '#1b293b', wall: '#26384d', wallHi: '#46627b', floor: '#172a2b', grass: '#27483b', grassHi: '#3e6650', line: '#b7c4b3', red: '#b83a45', redHi: '#ed6b63', skin: '#d99a83', skinHi: '#f2c1a3', hair: '#14141d', white: '#e9e6d5', warm: '#e9c991', moth: '#e9d8b6', shadow: '#0a101a', tear: '#9fd5df', medical: '#dfe8e7'
+    },
+    stadium: {
+      sky: '#18243a', sky2: '#2c4260', wall: '#344b65', wallHi: '#647995', floor: '#243238', grass: '#37624c', grassHi: '#5d8b63', line: '#d5d7c6', red: '#c74b54', redHi: '#ff8379', skin: '#e1a287', skinHi: '#f8c4a5', hair: '#1a1520', white: '#f2eddb', warm: '#f5d48a', moth: '#f3dfb9', shadow: '#101827', tear: '#a7dce4', medical: '#edf2e7'
+    }
+  };
+  const C = PAL[paletteName] || PAL.lowlight;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const smooth = (u) => u * u * (3 - 2 * u);
+  const local = (t) => t - SAMPLE_START;
+  const framePhase = (t, fps = 12) => Math.floor(Math.max(0, t) * fps) % 8;
+  const fract = (v) => v - Math.floor(v);
+  const seeded = (n) => fract(Math.sin(n * 91.173 + 17.7) * 43758.5453);
+
+  function reset(fill = C.sky) {
+    g.fillStyle = fill;
+    g.fillRect(0, 0, LW, LH);
+    g.imageSmoothingEnabled = false;
+  }
+
+  function rect(x, y, w, h, fill) {
+    g.fillStyle = fill;
+    g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function line(x1, y1, x2, y2, width, fill) {
+    g.strokeStyle = fill;
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(Math.round(x1) + 0.5, Math.round(y1) + 0.5);
+    g.lineTo(Math.round(x2) + 0.5, Math.round(y2) + 0.5);
+    g.stroke();
+  }
+
+  function poly(points, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(Math.round(points[0][0]), Math.round(points[0][1]));
+    for (let i = 1; i < points.length; i++) g.lineTo(Math.round(points[i][0]), Math.round(points[i][1]));
+    g.closePath();
+    g.fill();
+  }
+
+  function circle(x, y, radius, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(Math.round(x), Math.round(y), radius, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function pixelText(text, x, y, size, fill, align = 'left') {
+    g.fillStyle = fill;
+    g.font = `${size}px "Courier New", monospace`;
+    g.textAlign = align;
+    g.textBaseline = 'top';
+    g.fillText(text, Math.round(x), Math.round(y));
+  }
+
+  function vignette() {
+    rect(0, 0, LW, 3, 'rgba(5, 10, 17, .24)');
+    rect(0, LH - 3, LW, 3, 'rgba(5, 10, 17, .30)');
+    rect(0, 0, 3, LH, 'rgba(5, 10, 17, .22)');
+    rect(LW - 3, 0, 3, LH, 'rgba(5, 10, 17, .22)');
+  }
+
+  function drawGrain(t, amount = 16) {
+    for (let i = 0; i < amount; i++) {
+      const n = Math.floor(t * 12) * 100 + i;
+      const x = Math.floor(seeded(n) * LW);
+      const y = Math.floor(seeded(n + 8) * LH);
+      const color = seeded(n + 12) > 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.10)';
+      rect(x, y, 1, 1, color);
+    }
+  }
+
+  function drawCorridor(t, mode = 'adult') {
+    const p = Math.max(0, t);
+    reset(C.sky);
+    rect(0, 0, LW, 75, C.wall);
+    rect(0, 75, LW, 105, C.floor);
+    rect(0, 0, 24, LH, C.shadow);
+    rect(24, 0, 11, LH, C.wallHi);
+    rect(282, 0, 38, LH, C.shadow);
+    rect(46, 16, 214, 10, C.wallHi);
+    rect(51, 20, 204, 3, C.sky2);
+    rect(57, 38, 180, 3, C.wallHi);
+    rect(62, 42, 170, 2, C.sky2);
+    poly([[83, 0], [236, 0], [257, 80], [63, 80]], C.sky2);
+    poly([[105, 0], [217, 0], [231, 80], [89, 80]], C.warm);
+    poly([[122, 0], [202, 0], [210, 80], [111, 80]], C.white);
+    rect(35, 79, 247, 3, C.wallHi);
+    poly([[0, 180], [320, 180], [240, 86], [82, 86]], C.floor);
+    line(0, 160, 82, 87, 1, C.wallHi);
+    line(320, 160, 240, 87, 1, C.wallHi);
+    line(0, 174, 105, 87, 1, C.wallHi);
+    line(320, 174, 215, 87, 1, C.wallHi);
+    for (let i = 0; i < 24; i++) {
+      const x = 72 + seeded(i + 41) * 180;
+      const y = 91 + seeded(i + 71) * 67;
+      rect(x, y, 1 + (i % 3), 1, i % 4 === 0 ? C.warm : 'rgba(119,148,156,.25)');
+    }
+    const walk = (p * 5) % 1;
+    const x = mode === 'young' ? lerp(302, 120, clamp(p / 10, 0, 1)) : 218;
+    const y = mode === 'young' ? 145 : 136;
+    const age = mode === 'young' ? 'young' : mode === 'adult-white' ? 'adult-white' : 'adult';
+    drawCR7(x, y, mode === 'young' ? 1.2 : 1.35, mode === 'young' ? 'run' : 'stand', age, p, 'front');
+    if (mode === 'adult') {
+      rect(214, 112, 2, 16, C.red);
+      rect(214, 113, 2, 2, C.white);
+      line(235, 118, 235, 136, 2, C.skin);
+      circle(235, 117, 1.2, C.skinHi);
+    }
+    drawGrain(p, 22);
+    vignette();
+  }
+
+  function drawField(t, variant = 'night') {
+    const warm = variant === 'warm';
+    reset(warm ? '#25384b' : C.sky);
+    rect(0, 0, LW, 80, warm ? '#364b5d' : C.sky2);
+    for (let row = 0; row < 5; row++) {
+      const yy = 13 + row * 12;
+      const col = row % 2 ? C.wallHi : C.wall;
+      rect(0, yy, LW, 5, col);
+      for (let i = 0; i < 32; i++) {
+        if (seeded(row * 100 + i) > 0.30) rect(i * 11 + (row % 2) * 4, yy + 1, 2, 2, warm ? C.warm : C.white);
+      }
+    }
+    rect(0, 80, LW, 100, warm ? '#315543' : C.grass);
+    for (let i = 0; i < 140; i++) {
+      const x = Math.floor(seeded(i + 300) * LW);
+      const y = 82 + Math.floor(seeded(i + 380) * 96);
+      rect(x, y, 1 + (i % 4 === 0), 1, i % 5 === 0 ? C.grassHi : 'rgba(26,51,42,.35)');
+    }
+    line(0, 143, LW, 143, 2, C.line);
+    line(79, 80, 79, 180, 1, 'rgba(212,221,203,.45)');
+    line(241, 80, 241, 180, 1, 'rgba(212,221,203,.45)');
+    line(0, 105, LW, 105, 1, 'rgba(212,221,203,.33)');
+    for (let i = 0; i < 18; i++) {
+      const x = 5 + seeded(i + 900) * 310;
+      rect(x, 77 + seeded(i + 950) * 6, 1, 1, C.white);
+    }
+    drawGrain(t, 24);
+    vignette();
+  }
+
+  function drawCR7(x, footY, scale, pose, age, t, facing = 'front') {
+    const s = scale;
+    const young = age === 'young';
+    const h = young ? 29 * s : 33 * s;
+    const headY = footY - h + 7 * s;
+    const walk = framePhase(t, pose === 'run' ? 10 : 6);
+    const bob = pose === 'run' ? (walk % 2 ? -1 : 0) : Math.sin(t * 5) * 0.35;
+    const lean = pose === 'run' ? 3 * s : 0;
+    const torsoTop = headY + 7 * s;
+    const bodyH = young ? 11 * s : 13 * s;
+    const legY = torsoTop + bodyH;
+    const step = pose === 'run' ? (walk % 2 ? 2.2 : -2.2) * s : pose === 'kneel' ? 4 * s : 0;
+    const skin = C.skin;
+    const jersey = young ? '#c63d46' : age === 'adult-white' ? '#ece8db' : C.red;
+    const jerseyDark = young ? '#7e2633' : age === 'adult-white' ? '#a5abb0' : '#702630';
+    const x0 = x + lean;
+
+    if (pose === 'kneel') {
+      poly([[x0 - 5 * s, torsoTop], [x0 + 5 * s, torsoTop], [x0 + 7 * s, torsoTop + 11 * s], [x0 - 4 * s, torsoTop + 12 * s]], jersey);
+      circle(x0 - 1 * s, headY + bob, 4.2 * s, skin);
+      rect(x0 - 4 * s, headY - 1 * s + bob, 8 * s, 3 * s, C.hair);
+      line(x0 - 2 * s, torsoTop + 11 * s, x0 - 7 * s, footY - 2 * s, 2.5 * s, jerseyDark);
+      line(x0 + 2 * s, torsoTop + 11 * s, x0 + 9 * s, footY - 4 * s, 2.5 * s, jerseyDark);
+      line(x0 - 4 * s, torsoTop + 5 * s, x0 - 11 * s, torsoTop + 12 * s, 2 * s, skin);
+      line(x0 + 4 * s, torsoTop + 5 * s, x0 + 11 * s, torsoTop + 12 * s, 2 * s, skin);
+      return;
+    }
+
+    circle(x0, headY + bob, 4.2 * s, skin);
+    rect(x0 - 4 * s, headY - 1 * s + bob, 8 * s, 3 * s, C.hair);
+    rect(x0 + 2 * s, headY + 1 * s + bob, 2 * s, 1 * s, C.hair);
+    poly([[x0 - 5 * s, torsoTop], [x0 + 5 * s, torsoTop], [x0 + 6 * s, torsoTop + bodyH], [x0 - 6 * s, torsoTop + bodyH]], jersey);
+    rect(x0 - 1 * s, torsoTop + 3 * s, 2 * s, young ? 4 * s : 5 * s, jerseyDark);
+    if (!young) rect(x0 + 3 * s, torsoTop + 5 * s, 1 * s, 3 * s, C.white);
+    const armWave = pose === 'run' ? (walk % 2 ? -3 : 3) * s : 0;
+    line(x0 - 4 * s, torsoTop + 3 * s, x0 - 8 * s, torsoTop + 8 * s + armWave, 2 * s, skin);
+    line(x0 + 4 * s, torsoTop + 3 * s, x0 + 8 * s, torsoTop + 8 * s - armWave, 2 * s, skin);
+    line(x0 - 3 * s, legY, x0 - 5 * s + step, footY - 1 * s, 2.5 * s, jerseyDark);
+    line(x0 + 3 * s, legY, x0 + 5 * s - step, footY - 1 * s, 2.5 * s, jerseyDark);
+    rect(x0 - 7 * s + step, footY - 1 * s, 4 * s, 2 * s, C.white);
+    rect(x0 + 3 * s - step, footY - 1 * s, 4 * s, 2 * s, C.white);
+    if (pose === 'support') {
+      line(x0 - 4 * s, torsoTop + 5 * s, x0 - 10 * s, torsoTop + 10 * s, 2 * s, skin);
+      rect(x0 - 12 * s, torsoTop + 9 * s, 3 * s, 2 * s, C.skinHi);
+    }
+    if (pose === 'arms-up') {
+      line(x0 - 4 * s, torsoTop + 3 * s, x0 - 8 * s, torsoTop - 5 * s, 2 * s, skin);
+      line(x0 + 4 * s, torsoTop + 3 * s, x0 + 8 * s, torsoTop - 5 * s, 2 * s, skin);
+    }
+  }
+
+  function drawInjury(t) {
+    const u = clamp(local(t) / 3.2, 0, 1);
+    drawField(t, 'night');
+    const x = lerp(44, 104, smooth(u));
+    const y = 153 + Math.sin(local(t) * 8) * 1.5;
+    poly([[0, 142], [135, 139], [320, 147], [320, 180], [0, 180]], 'rgba(8,20,24,.18)');
+    drawCR7(x, y, 1.55, 'run', 'adult', t, 'front');
+    rect(x + 14, 149, 1, 2, C.grassHi);
+    rect(x + 18, 151, 1, 1, C.grassHi);
+    pixelText('2016 · PARIS', 12, 10, 7, 'rgba(233,201,145,.85)');
+  }
+
+  function drawCollapse(t) {
+    const p = clamp((local(t) - 3.2) / 4.1, 0, 1);
+    drawField(t, 'night');
+    const x = 124;
+    const foot = lerp(153, 164, smooth(p));
+    const pose = p < 0.48 ? 'support' : 'kneel';
+    drawCR7(x, foot, 1.65, pose, 'adult', t, 'front');
+    if (p > 0.25 && p < 0.70) {
+      line(x - 10, 160, x - 17, 172, 2, C.skin);
+      circle(x - 18, 173, 1.5, C.skinHi);
+    }
+    rect(106, 164, 31, 1, 'rgba(7,17,19,.55)');
+    pixelText('EURO 2016', 12, 10, 7, 'rgba(233,201,145,.85)');
+  }
+
+  function drawMothClose(t) {
+    const p = local(t) - 7.3;
+    reset('#162332');
+    rect(0, 0, LW, LH, '#152330');
+    rect(0, 115, LW, 65, '#1e302f');
+    for (let i = 0; i < 55; i++) {
+      const x = Math.floor(seeded(i + 1400) * LW);
+      const y = 102 + Math.floor(seeded(i + 1600) * 45);
+      rect(x, y, 1, 1, i % 3 === 0 ? C.grassHi : 'rgba(103,133,114,.24)');
+    }
+    const breathing = Math.sin(p * 2.4) * 0.5;
+    const faceX = 188;
+    const faceY = 84 + breathing;
+    circle(faceX, faceY, 26, C.skin);
+    poly([[163, 69], [178, 52], [207, 53], [220, 69], [218, 78], [169, 78]], C.hair);
+    rect(167, 76, 45, 16, C.skin);
+    rect(174, 81, 8, 3, C.hair);
+    rect(198, 81, 8, 3, C.hair);
+    rect(181, 92, 13, 2, C.skinHi);
+    rect(173, 85, 3, 2, C.shadow);
+    rect(198, 85, 3, 2, C.shadow);
+    rect(177, 101, 28, 2, C.red);
+    poly([[151, 110], [223, 109], [239, 180], [133, 180]], C.red);
+    rect(158, 112, 57, 7, '#702630');
+    rect(178, 119, 2, 18, C.white);
+    rect(198, 124, 9, 4, C.white);
+    const wing = Math.floor(p * 12) % 3;
+    const mothX = 205;
+    const mothY = 75;
+    if (wing === 0) {
+      poly([[mothX, mothY], [mothX + 8, mothY - 5], [mothX + 10, mothY], [mothX + 2, mothY + 2]], C.moth);
+      poly([[mothX, mothY], [mothX - 8, mothY - 4], [mothX - 10, mothY + 1], [mothX - 2, mothY + 3]], C.moth);
+    } else if (wing === 1) {
+      poly([[mothX, mothY], [mothX + 10, mothY - 2], [mothX + 7, mothY + 2], [mothX + 2, mothY + 2]], C.moth);
+      poly([[mothX, mothY], [mothX - 10, mothY - 1], [mothX - 7, mothY + 3], [mothX - 2, mothY + 3]], C.moth);
+    } else {
+      poly([[mothX, mothY], [mothX + 5, mothY - 9], [mothX + 8, mothY - 7], [mothX + 2, mothY + 1]], C.moth);
+      poly([[mothX, mothY], [mothX - 5, mothY - 8], [mothX - 8, mothY - 6], [mothX - 2, mothY + 1]], C.moth);
+    }
+    line(207, 77, 212, 80, 1, C.moth);
+    const tear = clamp((p - 3.1) / 1.6, 0, 1);
+    if (tear > 0) {
+      rect(200, 88, 2, Math.max(1, Math.floor(tear * 8)), C.tear);
+      rect(201, 96 + Math.floor(tear * 4), 1, 2, C.tear);
+    }
+    pixelText('THE MOTH HOLDS', 12, 10, 7, 'rgba(233,201,145,.85)');
+    drawGrain(t, 28);
+    vignette();
+  }
+
+  function drawStretcher(t) {
+    const p = clamp((local(t) - 15.3) / 3.96, 0, 1);
+    drawField(t, 'night');
+    const x = lerp(-72, 246, smooth(p));
+    rect(x, 132, 74, 3, C.medical);
+    rect(x + 4, 135, 67, 5, '#6d7e7c');
+    rect(x + 10, 140, 4, 18, C.medical);
+    rect(x + 59, 140, 4, 18, C.medical);
+    circle(x + 13, 159, 4, C.shadow);
+    circle(x + 60, 159, 4, C.shadow);
+    drawCR7(x + 34, 135, 1.14, 'kneel', 'adult', t, 'front');
+    drawCR7(x + 6, 145, 1.1, 'run', 'young', t + 0.3, 'front');
+    drawCR7(x + 70, 145, 1.1, 'run', 'young', t + 0.6, 'front');
+    pixelText('CARRY THE LIGHT', 12, 10, 7, 'rgba(233,201,145,.85)');
+    drawGrain(t, 18);
+    vignette();
+  }
+
+  function drawBall(x, y, radius = 2, fill = C.white) {
+    circle(x, y, radius, fill);
+    rect(x - 1, y - 1, 2, 1, C.shadow);
+  }
+
+  function shotLabel(text, t, fill = 'rgba(233,201,145,.85)') {
+    rect(10, 9, 136, 12, 'rgba(7,15,24,.76)');
+    pixelText(text, 15, 12, 7, fill);
+    const pulse = Math.floor(t * 8) % 2;
+    rect(10, 23, 26 + pulse, 1, fill);
+  }
+
+  function drawCryFace(t, age = 'young') {
+    reset('#303f54');
+    rect(0, 0, LW, 35, '#40536a');
+    for (let i = 0; i < 50; i++) {
+      const x = Math.floor(seeded(i + 2110) * LW);
+      const y = 12 + Math.floor(seeded(i + 2180) * 20);
+      rect(x, y, 1, 1, i % 3 ? C.white : C.warm);
+    }
+    const faceX = 160;
+    const faceY = 83 + Math.sin(t * 2.2) * 0.35;
+    circle(faceX, faceY, 28, C.skin);
+    poly([[132, 67], [143, 49], [179, 48], [190, 67], [187, 76], [136, 76]], C.hair);
+    rect(142, 79, 8, 3, C.shadow);
+    rect(171, 79, 8, 3, C.shadow);
+    rect(151, 95, 18, 2, C.skinHi);
+    const tear = Math.floor(t * 7) % 7;
+    rect(147, 84, 2, 5 + tear, C.tear);
+    rect(176, 84, 2, 4 + Math.floor(tear / 2), C.tear);
+    rect(146, 105, 29, 3, C.red);
+    poly([[112, 124], [205, 124], [236, 180], [83, 180]], C.red);
+    rect(157, 127, 6, 26, '#762732');
+    pixelText(age === 'young' ? '2004 · LISBON' : 'THE FACE AFTER THE WHISTLE', 12, 10, 7, C.warm);
+    drawGrain(t, 22);
+    vignette();
+  }
+
+  function drawEarlyMatch(t) {
+    const p = t - 33.61;
+    if (p >= 15 && p < 32) {
+      drawCryFace(t, 'young');
+      return;
+    }
+    drawField(t, p < 18 ? 'warm' : 'night');
+    if (p < 12) {
+      const x = 42 + p * 8.5;
+      drawCR7(x, 152, 1.25, 'run', 'young', t, 'front');
+      drawBall(x + 12, 145 - (framePhase(t, 8) % 2), 2, C.white);
+      shotLabel('2003 · FIRST CAP', t);
+    } else {
+      drawCR7(142, 151, 1.55, 'stand', 'young', t, 'front');
+      drawCR7(195, 151, 1.35, 'arms-up', 'young', t + 0.2, 'front');
+      drawBall(258, 119, 2, C.white);
+      shotLabel('2004 · EURO FINAL', t);
+    }
+  }
+
+  function drawPenaltyWait(t) {
+    const p = t - 67.43;
+    drawField(t, 'night');
+    rect(132, 109, 112, 2, C.line);
+    for (let i = 0; i < 4; i++) {
+      const x = 62 + i * 32;
+      drawCR7(x, 151, 1.15, i < 2 ? 'run' : 'stand', 'adult', t + i * 0.2, 'front');
+    }
+    const waiting = clamp(p / 25, 0, 1);
+    drawCR7(178, 152, 1.58, 'stand', 'adult', t, 'front');
+    if (p > 10 && p < 25) drawCR7(220, 151, 1.16, 'run', 'young', t + 0.3, 'front');
+    if (p > 25) {
+      const foot = Math.floor(p * 5) % 2 ? 4 : -4;
+      line(176, 137, 176 + foot, 145, 2, C.skin);
+    }
+    drawBall(273, 109, 2, C.white);
+    shotLabel('2012 · THE FIFTH PENALTY', t);
+    if (waiting > 0.5) rect(176, 161, 4, 1, C.warm);
+  }
+
+  function drawSideline(t) {
+    const p = t - 121.06;
+    drawField(t, 'night');
+    rect(0, 139, LW, 3, C.line);
+    rect(104, 120, 4, 22, '#4d514b');
+    drawCR7(82, 151, 1.5, p < 10 ? 'support' : 'stand', 'adult', t, 'front');
+    drawCR7(114, 152, 1.1, 'stand', 'young', t + 0.3, 'front');
+    for (let i = 0; i < 3; i++) drawCR7(164 + i * 31, 150, 1.18, 'run', 'young', t + i * 0.22, 'front');
+    if (p > 10.5) {
+      drawCR7(232, 149, 1.26, 'run', 'young', t + 0.4, 'front');
+      drawBall(243 + Math.min(24, (p - 10.5) * 12), 135, 2, C.white);
+    }
+    shotLabel(p > 10 ? '2016 · EDER MOVES' : '2016 · FROM THE SIDELINE', t);
+  }
+
+  function drawEderGoal(t) {
+    const p = t - 144.75;
+    drawField(t, 'night');
+    drawCR7(52, 151, 1.25, 'stand', 'adult', t, 'front');
+    drawCR7(141, 151, 1.45, 'run', 'young', t, 'front');
+    const ballX = 160 + clamp(p * 42, 0, 140);
+    const ballY = 137 - Math.sin(clamp(p / 3.9, 0, 1) * Math.PI) * 17;
+    drawBall(ballX, ballY, 2, C.white);
+    rect(260, 95, 3, 58, C.line);
+    line(260, 95, 309, 95, 2, C.line);
+    for (let i = 0; i < 5; i++) line(263 + i * 9, 97, 263 + i * 9, 150, 1, 'rgba(213,221,205,.55)');
+    if (p > 3.1) {
+      drawCR7(78, 150, 1.4, 'run', 'adult', t + 0.2, 'front');
+      drawCR7(101, 150, 1.12, 'arms-up', 'young', t + 0.4, 'front');
+    }
+    shotLabel('2016 · EDER 109', t, C.redHi);
+  }
+
+  function drawTrophy(t) {
+    const p = t - 154.81;
+    drawField(t, 'warm');
+    for (let i = 0; i < 8; i++) drawCR7(34 + i * 36, 151, 1.05, 'arms-up', 'young', t + i * 0.2, 'front');
+    rect(151, 49, 18, 36, C.warm);
+    rect(145, 82, 30, 4, C.warm);
+    rect(151, 86, 18, 22, '#a3773e');
+    rect(143, 107, 34, 5, C.warm);
+    line(151, 55, 137, 45, 2, C.warm);
+    line(169, 55, 183, 45, 2, C.warm);
+    drawCR7(142, 151, 1.55, p < 6 ? 'arms-up' : 'stand', 'adult', t, 'front');
+    shotLabel('2016 · THE CUP', t, C.warm);
+  }
+
+  function drawWhiteTunnel(t) {
+    const p = t - 170.9;
+    drawCorridor(t, 'adult-white');
+    rect(10, 10, 132, 12, 'rgba(7,15,24,.76)');
+    pixelText(p < 8 ? '2022 · WHITE TUNNEL' : 'THE WALK CONTINUES', 15, 13, 7, C.white);
+    if (p > 8) {
+      rect(220, 127, 2, 4, C.skinHi);
+      line(218, 127, 218, 138, 2, C.skin);
+    }
+  }
+
+  function drawPenaltyArc(t) {
+    const p = t - 189.7;
+    drawField(t, 'night');
+    drawCR7(70, 151, 1.38, p < 8 ? 'stand' : 'run', 'adult', t, 'front');
+    drawCR7(150, 150, 1.35, p < 5 ? 'stand' : 'run', 'young', t + 0.2, 'front');
+    rect(255, 99, 3, 53, C.line);
+    line(255, 99, 307, 99, 2, C.line);
+    const phase = p < 8 ? p / 8 : 1;
+    const bx = 151 + phase * 110;
+    const by = 137 - Math.sin(phase * Math.PI) * 30;
+    drawBall(bx, by, 2, C.white);
+    if (p > 8 && p < 15) {
+      line(241, 133, 253, 113, 2, C.medical);
+      line(242, 133, 230, 124, 2, C.medical);
+    }
+    if (p > 12) drawCR7(84, 150, 1.38, 'support', 'adult', t + 0.3, 'front');
+    shotLabel(p < 8 ? '2024 · THE WALK' : '2024 · AGAIN', t);
+  }
+
+  function drawPepe(t) {
+    const p = t - 206.94;
+    drawField(t, 'night');
+    drawCR7(119, 151, 1.52, p < 3 ? 'stand' : 'support', 'adult', t, 'front');
+    drawCR7(151, 151, 1.52, p < 3 ? 'stand' : 'kneel', 'adult', t + 0.3, 'front');
+    line(116, 133, 143, 137, 2, C.skin);
+    rect(30, 32, 260, 2, 'rgba(233,201,145,.22)');
+    shotLabel('2024 · SHOULDER TO SHOULDER', t);
+  }
+
+  function drawLateFailure(t) {
+    const p = t - 215.88;
+    drawField(t, p < 9 ? 'warm' : 'night');
+    if (p < 10) {
+      drawCR7(86, 151, 1.25, 'run', 'adult', t, 'front');
+      drawCR7(164, 151, 1.16, 'run', 'young', t + 0.4, 'front');
+      drawBall(195 + p * 4, 137, 2, C.white);
+      shotLabel('2025 · FINAL', t, C.warm);
+    } else if (p < 18) {
+      drawCR7(85, 149, 1.35, 'support', 'adult', t, 'front');
+      drawCR7(185, 150, 1.15, 'run', 'young', t + 0.3, 'front');
+      shotLabel('2025 · FROM THE BENCH', t);
+    } else {
+      drawCR7(156, 163, 1.75, 'kneel', 'adult', t, 'front');
+      rect(0, 154, 320, 2, 'rgba(7,17,19,.42)');
+      shotLabel('THE BODY REMEMBERS', t);
+    }
+  }
+
+  function drawLocker(t) {
+    const p = t - 250.6;
+    reset('#111c2a');
+    rect(0, 0, LW, 35, '#1d2d40');
+    rect(0, 132, LW, 48, '#17242d');
+    rect(44, 127, 236, 7, '#6f5b46');
+    rect(51, 134, 224, 28, '#3e3440');
+    rect(55, 139, 216, 3, '#715c4a');
+    poly([[137, 53], [182, 53], [203, 109], [122, 109]], C.white);
+    rect(141, 61, 37, 32, C.white);
+    rect(149, 76, 21, 5, C.red);
+    pixelText('7', 156, 82, 14, C.red);
+    const drop = clamp(p / 8, 0, 1);
+    poly([[137, 53], [182, 53], [203, 109 + drop * 10], [122, 109 + drop * 10]], C.white);
+    shotLabel('THE SHIRT', t, C.warm);
+    if (p > 5) pixelText('2003 — 2026', 160, 114, 7, C.warm, 'center');
+  }
+
+  function drawFarewell(t) {
+    const p = t - 258.6;
+    reset('#101828');
+    rect(0, 0, LW, 180, '#162a3d');
+    for (let row = 0; row < 7; row++) {
+      rect(0, 12 + row * 17, LW, 6, row % 2 ? '#243b54' : '#1d3248');
+      for (let i = 0; i < 29; i++) {
+        const x = i * 12 + (row % 2) * 5;
+        const rising = clamp((p - 2 - row * 0.35) / 4, 0, 1);
+        rect(x, 14 + row * 17 - rising * 5, 3, 3, rising > 0.25 ? C.warm : C.white);
+      }
+    }
+    rect(0, 132, LW, 48, '#1e3a36');
+    line(0, 146, LW, 146, 2, C.line);
+    if (p > 2) {
+      for (let i = 0; i < 5; i++) {
+        const x = 35 + i * 60;
+        const rise = clamp((p - 2 - i * 0.25) / 2, 0, 1);
+        drawCR7(x, 151 - rise * 12, 1.04, rise > 0.5 ? 'arms-up' : 'stand', 'young', t + i, 'front');
+      }
+    }
+    shotLabel(p < 2 ? 'THE SEVENTH MINUTE' : 'THE STANDS ANSWER', t, C.warm);
+  }
+
+  function drawFinalRun(t) {
+    const p = t - 277.0;
+    if (p < 11) {
+      drawFarewell(t);
+      for (let i = 0; i < 28; i++) {
+        const x = Math.floor(seeded(i + Math.floor(t * 6)) * LW);
+        const y = Math.floor(seeded(i + 74) * 125);
+        rect(x, y, 1, 1, C.warm);
+      }
+      return;
+    }
+    drawCorridor(t, 'young');
+    const x = clamp(44 + (p - 11) * 7.5, 44, 300);
+    drawCR7(x, 151, 1.34, 'run', 'young', t, 'front');
+    shotLabel(p > 18 ? '2003 — 2026' : 'RUN TOWARD THE LIGHT', t, C.warm);
+  }
+
+  function drawFallback(t) {
+    drawCorridor(t < SAMPLE_START ? t : t - SAMPLE_END, t < SAMPLE_START ? 'adult' : 'young');
+    rect(10, 10, 112, 18, 'rgba(16,24,40,.82)');
+    pixelText('《泪海》 PIXEL MV', 16, 14, 8, C.white);
+    pixelText(t < SAMPLE_START ? 'PREVIS · STORY IN PROGRESS' : 'RETURN TO THE LIGHT', 16, 31, 6, C.warm);
+  }
+
+  function drawLyric(t) {
+    const row = (window.LYRICS || []).find((item) => t >= item[0] && t < item[1]);
+    if (!row) return;
+    rect(20, 157, 280, 15, 'rgba(7,15,24,.80)');
+    line(20, 157, 300, 157, 1, 'rgba(233,201,145,.72)');
+    pixelText(row[2], 160, 160, 7, C.white, 'center');
+  }
+
+  function draw(t) {
+    if (t < 33.61) drawFallback(t);
+    else if (t < 67.43) drawEarlyMatch(t);
+    else if (t < 101.8) drawPenaltyWait(t);
+    else if (t >= SAMPLE_START && t < 105.0) drawInjury(t);
+    else if (t >= 105.0 && t < 109.1) drawCollapse(t);
+    else if (t >= 109.1 && t < 117.1) drawMothClose(t);
+    else if (t >= 117.1 && t < SAMPLE_END) drawStretcher(t);
+    else if (t < 144.75) drawSideline(t);
+    else if (t < 154.81) drawEderGoal(t);
+    else if (t < 170.9) drawTrophy(t);
+    else if (t < 189.7) drawWhiteTunnel(t);
+    else if (t < 206.94) drawPenaltyArc(t);
+    else if (t < 215.88) drawPepe(t);
+    else if (t < 250.6) drawLateFailure(t);
+    else if (t < 258.6) drawLocker(t);
+    else if (t < 277.0) drawFarewell(t);
+    else if (t < DURATION) drawFinalRun(t);
+    else drawFallback(t);
+    drawLyric(t);
+  }
+
+  function drawSheet() {
+    reset('#101828');
+    rect(8, 8, 304, 164, '#18283b');
+    pixelText('C 罗角色设定 · ROUND 01', 16, 14, 8, C.warm);
+    pixelText('YOUNG', 42, 34, 6, C.redHi);
+    pixelText('ADULT', 138, 34, 6, C.redHi);
+    pixelText('INJURY / HOLD / WALK', 218, 34, 6, C.redHi);
+    drawCR7(46, 83, 1.55, 'stand', 'young', 0, 'front');
+    drawCR7(75, 83, 1.55, 'run', 'young', 0.2, 'front');
+    drawCR7(142, 83, 1.75, 'stand', 'adult', 0, 'front');
+    drawCR7(174, 83, 1.75, 'support', 'adult', 0, 'front');
+    drawCR7(226, 83, 1.55, 'kneel', 'adult', 0, 'front');
+    drawCR7(269, 83, 1.55, 'run', 'young', 0.3, 'front');
+    line(16, 102, 304, 102, 1, C.wallHi);
+    circle(225, 125, 15, C.skin);
+    poly([[211, 118], [219, 107], [235, 108], [241, 118], [239, 122], [213, 122]], C.hair);
+    rect(215, 126, 5, 2, C.hair);
+    rect(231, 126, 5, 2, C.hair);
+    rect(220, 137, 10, 2, C.red);
+    poly([[202, 145], [247, 145], [258, 172], [193, 172]], C.red);
+    pixelText('FACE', 210, 164, 5, C.white);
+    pixelText('FACE / SILHOUETTE / WEIGHT', 16, 145, 7, C.white);
+    pixelText('The same walk becomes a different life.', 16, 157, 6, C.warm);
+  }
+
+  function drawStyle() {
+    drawCorridor(0, 'adult');
+    rect(8, 8, 120, 20, 'rgba(7,15,24,.82)');
+    pixelText(paletteName === 'stadium' ? 'STYLE B · STADIUM LIGHT' : 'STYLE A · LOWLIGHT FILM', 14, 14, 7, C.warm);
+    if (paletteName === 'stadium') {
+      poly([[0, 58], [74, 58], [105, 180], [0, 180]], 'rgba(74,122,173,.18)');
+      poly([[320, 58], [246, 58], [215, 180], [320, 180]], 'rgba(180,55,66,.17)');
+      rect(0, 72, 320, 2, 'rgba(233,201,145,.36)');
+      for (let i = 0; i < 24; i++) rect(6 + i * 14, 66 + (i % 2), 5, 1, i % 3 ? 'rgba(119,173,202,.55)' : 'rgba(235,111,101,.68)');
+    }
+    rect(16, 34, 8, 8, C.sky);
+    rect(27, 34, 8, 8, C.sky2);
+    rect(38, 34, 8, 8, C.wallHi);
+    rect(49, 34, 8, 8, C.grass);
+    rect(60, 34, 8, 8, C.red);
+    rect(71, 34, 8, 8, C.warm);
+    rect(82, 34, 8, 8, C.white);
+    pixelText('320×180 / hard edge / 30 fps', 16, 48, 6, C.white);
+  }
+
+  function render(t) {
+    if (query.has('sheet')) drawSheet();
+    else if (query.has('style')) drawStyle();
+    else draw(Number(t) || 0);
+    output.imageSmoothingEnabled = false;
+    output.clearRect(0, 0, 1920, 1080);
+    output.drawImage(canvas, 0, 0, 1920, 1080);
+    return screen.toDataURL('image/png');
+  }
+
+  window.renderAt = async (t) => render(t);
+  render(Number(query.get('t')) || 0);
+})();
+</script>
+</body>
+</html>

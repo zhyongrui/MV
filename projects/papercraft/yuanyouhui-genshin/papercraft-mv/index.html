@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>园游会 - papercraft study</title>
+  <link rel="icon" href="data:,">
+  <style>
+    @font-face {
+      font-family: "Ma Shan Zheng";
+      src: url("assets/ma-shan-zheng-400.woff2") format("woff2");
+      font-display: block;
+    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #6d958f; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  </style>
+  <script type="importmap">{
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "papercraft/": "./"
+    }
+  }</script>
+</head>
+<body>
+  <script src="./lyrics.js"></script>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 封面：1920×1080 排版，用 2 倍像素密度截图得到 3840×2160。导出方法见同目录 README.md -->
+    <style>
+      @font-face {
+        font-family: "Noto Serif SC";
+        font-weight: 600;
+        src: url("../mv/assets/fonts/noto-serif-sc-600.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Ma Shan Zheng";
+        src: url("../mv/assets/fonts/ma-shan-zheng-400.woff2") format("woff2");
+      }
+      :root {
+        --amber: #f3a953;
+        --vermilion: #d8452e;
+        --washi: #f7eedc;
+        --night: #1c2347;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b0d1c;
+      }
+      .cover {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: "Noto Serif SC", serif;
+      }
+      /* 底：海边烟火夜景，左侧压暗给标题留位置 */
+      .bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(1.05);
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(10, 10, 30, 0.82) 0%, rgba(10, 10, 30, 0.55) 38%, rgba(10, 10, 30, 0.05) 62%),
+          radial-gradient(ellipse at 20% 100%, rgba(243, 169, 83, 0.28), rgba(243, 169, 83, 0) 55%);
+      }
+      /* 主视觉：宵宫拿苹果糖（生日贺图），裁掉官方角标，左缘渐隐 */
+      .hero {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1130px;
+        height: 1080px;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 14%);
+      }
+      .hero img {
+        position: absolute;
+        max-width: none;
+      }
+      .lamps {
+        position: absolute;
+        left: 40px;
+        top: -70px;
+        width: 860px;
+        transform: rotate(-3deg);
+        filter: drop-shadow(0 10px 30px rgba(243, 169, 83, 0.55));
+      }
+      .glow {
+        position: absolute;
+        left: 120px;
+        top: 220px;
+        width: 760px;
+        height: 520px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(243, 169, 83, 0.35), rgba(243, 169, 83, 0) 70%);
+        mix-blend-mode: screen;
+      }
+      .title {
+        position: absolute;
+        left: 130px;
+        top: 300px;
+        font-family: "Ma Shan Zheng", serif;
+        font-size: 300px;
+        line-height: 1;
+        color: var(--washi);
+        letter-spacing: 0.02em;
+        text-shadow: 0 0 40px rgba(243, 169, 83, 0.55), 0 8px 30px rgba(0, 0, 0, 0.6);
+      }
+      .seal {
+        position: absolute;
+        left: 742px;
+        top: 318px;
+        width: 92px;
+        height: 92px;
+        border: 6px solid var(--vermilion);
+        border-radius: 12px;
+        background: rgba(216, 69, 46, 0.12);
+        color: var(--vermilion);
+        font-family: "Ma Shan Zheng", serif;
+        font-size: 38px;
+        line-height: 1.05;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transform: rotate(-6deg);
+      }
+      .artist {
+        position: absolute;
+        left: 150px;
+        top: 650px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        color: var(--washi);
+        font-size: 50px;
+        letter-spacing: 0.32em;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+      }
+      .artist::before {
+        content: "";
+        width: 70px;
+        height: 3px;
+        background: var(--amber);
+      }
+      .tags {
+        position: absolute;
+        left: 150px;
+        top: 760px;
+        display: flex;
+        gap: 18px;
+      }
+      .tags span {
+        padding: 10px 26px;
+        border: 2px solid rgba(247, 238, 220, 0.75);
+        border-radius: 40px;
+        color: var(--washi);
+        font-size: 30px;
+        letter-spacing: 0.18em;
+        background: rgba(10, 10, 30, 0.35);
+      }
+      .tags span.hot {
+        border-color: var(--amber);
+        color: #fff4e0;
+        background: rgba(216, 69, 46, 0.55);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.08;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(6, 7, 18, 0.5) 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <img class="bg" src="../mv/assets/gen/G15.png" />
+      <div class="shade"></div>
+      <!-- 原图 2560×2560 缩到约 0.52 倍，裁到 x≥330、y≥290 的区域，并去掉右侧白边，避开左上 logo 与左下角标 -->
+      <div class="hero">
+        <img src="../mv/assets/official/yoi_bday26_candyapple.webp" style="width:1340px;left:-170px;top:-150px" />
+      </div>
+      <div class="glow"></div>
+      <img class="lamps" src="../mv/assets/gen/cut/P01.webp" />
+      <div class="title">园游会</div>
+      <div class="seal">夏日<br />祭</div>
+      <div class="artist">周杰伦</div>
+      <div class="tags"><span class="hot">原神 · 宵宫</span><span>稻妻夏日祭</span><span>MV</span></div>
+      <div class="vignette"></div>
+      <div class="grain"></div>
+    </div>
+  </body>
+</html>

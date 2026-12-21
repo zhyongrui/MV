@@ -1,0 +1,5 @@
+Anime background art in the style of Genshin Impact's Inazuma region, painterly cel-shaded illustration, soft volumetric light, rich atmospheric color, Japanese summer festival (natsu matsuri) atmosphere, high detail, cinematic composition, no people, no characters, no text, no letters, no logos, no watermark.
+
+Use the daytime G08 image as the visual reference: preserve the exact tub design, rim, camera position, and framing. Same goldfish-scooping tub viewed top-down at night, dark blue water reflecting warm paper-lantern light, red and orange goldfish glowing, rippling lantern reflections.
+
+Landscape 16:9 composition. Target resolution 2048 x 1152 pixels or higher at the same aspect ratio. No pixel art.

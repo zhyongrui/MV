@@ -1,0 +1,37 @@
+[
+  {
+    "file": "characters/aether/01_portrait.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/portraitm",
+    "bytes": 674333
+  },
+  {
+    "file": "characters/aether/02_face.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/icon-big-aether",
+    "bytes": 79740
+  },
+  {
+    "file": "characters/aether/03_profile.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/traveler-anemo/icon-side-aether",
+    "bytes": 25503
+  },
+  {
+    "file": "characters/yoimiya/01_splash.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/gacha-splash",
+    "bytes": 1206491
+  },
+  {
+    "file": "characters/yoimiya/02_portrait.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/portrait",
+    "bytes": 114319
+  },
+  {
+    "file": "characters/yoimiya/03_card.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/gacha-card",
+    "bytes": 627712
+  },
+  {
+    "file": "characters/yoimiya/04_face.png",
+    "url": "https://raw.githubusercontent.com/genshindev/api/mistress/assets/images/characters/yoimiya/icon-big",
+    "bytes": 100689
+  }
+]

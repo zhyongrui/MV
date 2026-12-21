@@ -1,0 +1,1419 @@
+{
+ "song": "audio/泪海-许茹芸#1fYk.mp3",
+ "fps": 30,
+ "size": [
+  1920,
+  1080
+ ],
+ "shots": [
+  {
+   "id": "S01",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 0.0,
+   "end": 5.0,
+   "lyric": "（片头）",
+   "material": "M01",
+   "picture": "赛前通道：他走过“PORTUGAL”墙",
+   "framing": "中，背面",
+   "notes": "大字：2026 年 9 月 24 日；黑场淡入",
+   "label": null,
+   "title": "2026 年 9 月 24 日",
+   "clip": {
+    "file": "sources/raw/M01-fpf-onview67.mp4",
+    "in": 143.85,
+    "speed": 0.32,
+    "note": "FPF 幕后 2:23.7：赛前他走过 PORTUGAL 墙（蓝绿外套），放慢"
+   }
+  },
+  {
+   "id": "S02",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 5.0,
+   "end": 9.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "通道里，球员牵着球童列队",
+   "framing": "特",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fpf-onview67.mp4",
+    "in": 148.8,
+    "note": "2:28.6 通道里球员带球童列队",
+    "speed": 0.4
+   }
+  },
+  {
+   "id": "S03",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 9.0,
+   "end": 13.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "里斯本若泽·阿尔瓦拉德球场，开球前",
+   "framing": "大全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fpf-onview67.mp4",
+    "in": 156.0,
+    "note": "2:36 夜场全景"
+   }
+  },
+  {
+   "id": "S04",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 13.0,
+   "end": 17.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "他在禁区内接球、起脚",
+   "framing": "中",
+   "notes": "硬切；动作卡在 0:15 前奏涌起",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 379.5,
+    "note": "6:19.5 带球、射门、入网"
+   }
+  },
+  {
+   "id": "S05",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 17.0,
+   "end": 21.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "他跳起、落地——那个全世界都认识的庆祝",
+   "framing": "中→全",
+   "notes": "动作不剪断",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fpf-onview67.mp4",
+    "in": 306.6,
+    "note": "FPF 幕后 5:06.6：Siuuu 跳起落地（被取消的进球）"
+   }
+  },
+  {
+   "id": "S06",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 21.0,
+   "end": 25.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "他站着等，屏幕角落挂出 GOAL CHECK",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 400.0,
+    "note": "6:40 屏幕 GOAL CHECK，他在等"
+   }
+  },
+  {
+   "id": "S07",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 25.0,
+   "end": 30.0,
+   "lyric": "",
+   "material": "M01",
+   "picture": "主裁判比画屏幕：VAR，进球取消",
+   "framing": "近，静止机位",
+   "notes": "停留",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 405.5,
+    "note": "6:45.5 主裁判比画 VAR"
+   }
+  },
+  {
+   "id": "S08",
+   "section": "序：那时没有人知道（前奏 0:00–0:33.6）",
+   "start": 30.0,
+   "end": 33.6,
+   "lyric": "",
+   "material": "M01",
+   "picture": "他的表情，苦笑",
+   "framing": "近",
+   "notes": "大字：那时没有人知道，这是他最后一场。 黑场",
+   "label": null,
+   "title": "那时没有人知道，这是他最后一场。",
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 412.3,
+    "speed": 0.95,
+    "note": "6:52.3 他的表情；6:56 有越位图形，需在其前结束"
+   }
+  },
+  {
+   "id": "S09",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 33.6,
+   "end": 36.6,
+   "lyric": "爱已不能动",
+   "material": "M02",
+   "picture": "18 岁的他，16 号，正脸近景",
+   "framing": "中",
+   "notes": "小标：2003 · 首秀；黑场切入",
+   "label": "2003 · 首秀",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M02-portugal-debut-2003.mp4",
+    "in": 85.6,
+    "speed": 0.6,
+    "note": "首秀 1:26 正脸近景，16 号"
+   }
+  },
+  {
+   "id": "S10",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 36.6,
+   "end": 41.7,
+   "lyric": "还有什么值得我心痛",
+   "material": "M02",
+   "picture": "跑上球场，最初几次触球",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M02-portugal-debut-2003.mp4",
+    "in": 124.0,
+    "note": "首秀 2:04 侧面走动"
+   }
+  },
+  {
+   "id": "S11",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 41.7,
+   "end": 45.5,
+   "lyric": "想你的天空下起雨来",
+   "material": "M03",
+   "picture": "2004 欧洲杯半决赛对荷兰，他头球破门",
+   "framing": "全",
+   "notes": "小标：2004 · 欧洲杯",
+   "label": "2004 · 欧洲杯",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M03-uefa-highlights.mp4",
+    "in": 11.5,
+    "note": "0:11.5 角球远景，约 0:13.8 头球、0:14.4 入网，1080p"
+   }
+  },
+  {
+   "id": "S12",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 45.5,
+   "end": 49.6,
+   "lyric": "",
+   "material": "M03",
+   "picture": "进球后他脱掉球衣冲向看台，背对镜头面对欢呼的球迷",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M03-uefa-highlights.mp4",
+    "in": 16.15,
+    "speed": 0.45,
+    "note": "0:16.15 赤膊冲向看台的背影（0:16.8–0:17.1 有前景虚影）"
+   }
+  },
+  {
+   "id": "S13",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 49.6,
+   "end": 53.2,
+   "lyric": "没人心疼的黑夜",
+   "material": "M04",
+   "picture": "决赛，希腊头球破门（球入网）",
+   "framing": "全",
+   "notes": "小标：决赛 · 里斯本",
+   "label": "决赛 · 里斯本",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M04-uefa-highlights.mp4",
+    "in": 34.9,
+    "speed": 0.6,
+    "note": "0:34.9 查理斯特亚斯头球，约 0:36.9 入网，1080p"
+   }
+  },
+  {
+   "id": "S14",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 53.2,
+   "end": 57.4,
+   "lyric": "脸颊两行咸咸的泪水",
+   "material": "M04",
+   "picture": "终场后，19 岁的他在场中央痛哭",
+   "framing": "近",
+   "notes": "歌词与画面完全重合，全片第一次",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M04-uefa-highlights.mp4",
+    "in": 58.0,
+    "note": "UEFA 1080p 正式片源 0:59.8：终场后倒地与队友上前；替代央视 270p，画面为中近景"
+   }
+  },
+  {
+   "id": "S15",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 57.4,
+   "end": 61.4,
+   "lyric": "是你哦是你",
+   "material": "M04",
+   "picture": "希腊球员举起奖杯",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M04-uefa-highlights.mp4",
+    "in": 57.2,
+    "note": "UEFA 1080p 正式片源 0:57.2：队友围住倒地的 C 罗，接入横跨 S14–S16 的哭泣安慰连续镜头"
+   }
+  },
+  {
+   "id": "S16",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 61.4,
+   "end": 64.4,
+   "lyric": "望穿泪水",
+   "material": "M04",
+   "picture": "回到他的脸；有人来扶，他浑然不觉",
+   "framing": "近，停留",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M04-uefa-highlights.mp4",
+    "in": 61.0,
+    "note": "UEFA 1080p 正式片源 1:04.8：队友抱起安慰；替代央视 270p"
+   }
+  },
+  {
+   "id": "S16b",
+   "section": "第一滴：还没得到（主歌一 0:33.6–1:07.4）",
+   "start": 64.4,
+   "end": 67.4,
+   "lyric": "肝肠寸断",
+   "material": "M19",
+   "picture": "2005 莫斯科，20 岁的他（17 号）带球突破俄罗斯后卫",
+   "framing": "全",
+   "notes": "小标两行：2005 · 莫斯科 / 父亲去世，他踢完了这场比赛。飞蛾的伏笔，不停留，直接入副歌",
+   "label": "2005 · 莫斯科\n父亲去世，他踢完了这场比赛。",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M19-russia-portugal-2005.mp4",
+    "in": 1418.7,
+    "speed": 0.55,
+    "crop": [
+     0.9,
+     0.85,
+     0.08,
+     0.1
+    ],
+    "note": "23:38.8（比赛时钟 21:29）17 号带球连过两名俄罗斯后卫；已人工确认为 C 罗（17 号，那几年 7 号属菲戈）"
+   }
+  },
+  {
+   "id": "S17",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 67.4,
+   "end": 69.4,
+   "lyric": "你怎么舍得",
+   "material": "M05",
+   "picture": "2006 半决赛，他持球，四周嘘声",
+   "framing": "中",
+   "notes": "小标：2006",
+   "label": "2006",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M05-fifa-highlights.mp4",
+    "in": 425.65,
+    "note": "7:05.65 17 号带球突破法国防守，1080p"
+   }
+  },
+  {
+   "id": "S18",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 69.4,
+   "end": 71.4,
+   "lyric": "让我的泪",
+   "material": "M06",
+   "picture": "2010 负西班牙，终场后他低头走过球场",
+   "framing": "中",
+   "notes": "小标：2010",
+   "label": "2010",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M06-fifa-highlights.mp4",
+    "in": 874.85,
+    "note": "14:34.85 终场后低头独自走过球场；吐口水在 14:49 以后，已避开"
+   }
+  },
+  {
+   "id": "S19",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 71.4,
+   "end": 73.4,
+   "lyric": "流向海",
+   "material": "M07",
+   "picture": "2014 世界杯，膝盖缠着绷带",
+   "framing": "特",
+   "notes": "小标：2014",
+   "label": "2014",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M07-fifa-highlights.mp4",
+    "in": 549.5,
+    "crop": [
+     0.5,
+     0.5,
+     0.3,
+     0.5
+    ],
+    "note": "9:09.5 对加纳慢动作回放，左膝白色贴扎特写"
+   }
+  },
+  {
+   "id": "S20",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 73.4,
+   "end": 75.3,
+   "lyric": "",
+   "material": "M08",
+   "picture": "2012 欧洲杯半决赛，点球大战前，球员在中圈",
+   "framing": "大全",
+   "notes": "小标：2012 · 欧洲杯半决赛",
+   "label": "2012 · 欧洲杯半决赛",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 75.3,
+    "note": "1:15.3 高机位大全景，点球大战前的中圈"
+   }
+  },
+  {
+   "id": "S21",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 75.3,
+   "end": 79.5,
+   "lyric": "付出的感情",
+   "material": "M08",
+   "picture": "点球大战开始前，他搂住门将帕特里西奥耳语",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 65.95,
+    "speed": 0.7,
+    "note": "1:05.95 他搂住门将帕特里西奥耳语（背影）"
+   }
+  },
+  {
+   "id": "S22",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 79.5,
+   "end": 83.6,
+   "lyric": "永远找不回来",
+   "material": "M08",
+   "picture": "队友罚球打中横梁",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 405.0,
+    "note": "6:45 布鲁诺·阿尔维斯罚球中横梁"
+   }
+  },
+  {
+   "id": "S23",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 83.6,
+   "end": 87.5,
+   "lyric": "你怎么舍得让我的爱",
+   "material": "M08",
+   "picture": "法布雷加斯罚进制胜点球",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 446.9,
+    "note": "7:26.9 法布雷加斯罚进制胜点球"
+   }
+  },
+  {
+   "id": "S24",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 87.5,
+   "end": 91.5,
+   "lyric": "流向海",
+   "material": "M08",
+   "picture": "他仍站在中圈，嘴里喃喃说着什么——第五个点球没轮到他",
+   "framing": "近，停留",
+   "notes": "副歌一的核心长镜头",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 461.56,
+    "speed": 0.58,
+    "note": "7:41.56 他仰头、嘴里喃喃自语"
+   }
+  },
+  {
+   "id": "S25",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 91.5,
+   "end": 95.8,
+   "lyric": "伤心的往事一幕幕",
+   "material": "M08",
+   "picture": "赛后他穿过人群，有人拍他",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 511.6,
+    "speed": 0.8,
+    "note": "8:31.6 赛后穿过人群，有人拍他"
+   }
+  },
+  {
+   "id": "S26",
+   "section": "十年空手（副歌一 1:07.4–1:40）",
+   "start": 95.8,
+   "end": 100.0,
+   "lyric": "就像潮水将我淹埋",
+   "material": "M08",
+   "picture": "他回头望了一眼看台",
+   "framing": "全，背面",
+   "notes": "叠化入间奏",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M08-cctv-penalties.mp4",
+    "in": 515.04,
+    "speed": 0.53,
+    "note": "接 S25 同一镜头到 8:37.3：他回头望了一眼看台（原定“走离中圈的背影”无素材）"
+   }
+  },
+  {
+   "id": "S27",
+   "section": "倒下（间奏 1:40–2:01）：全片核心镜头 S30",
+   "start": 100.0,
+   "end": 103.0,
+   "lyric": "（间奏）",
+   "material": "M09",
+   "picture": "约第 8 分钟，与帕耶相撞，倒地抱膝",
+   "framing": "全",
+   "notes": "小标：2016 · 巴黎 · 欧洲杯决赛",
+   "label": "2016 · 巴黎 · 欧洲杯决赛",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-first-half.mp4",
+    "in": 1399.8,
+    "note": "23:20 回放：帕耶相撞"
+   }
+  },
+  {
+   "id": "S28",
+   "section": "倒下（间奏 1:40–2:01）：全片核心镜头 S30",
+   "start": 103.0,
+   "end": 106.0,
+   "lyric": "",
+   "material": "M09",
+   "picture": "他坐在场上，脸垮下来，哭成泪人（比赛时钟约 16:13）",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-first-half.mp4",
+    "in": 1347.6,
+    "note": "22:27.6 痛哭特写，比赛时钟 16:13；22:30.8 有黄色遮挡，切在之前"
+   }
+  },
+  {
+   "id": "S29",
+   "section": "倒下（间奏 1:40–2:01）：全片核心镜头 S30",
+   "start": 106.0,
+   "end": 108.5,
+   "lyric": "",
+   "material": "M09",
+   "picture": "全景：他坐在草地上，队友和对手围过来",
+   "framing": "近",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-first-half.mp4",
+    "in": 1353.2,
+    "note": "22:33.2 全景：坐在草地上，纳尼、马蒂迪在旁"
+   }
+  },
+  {
+   "id": "S30",
+   "section": "倒下（间奏 1:40–2:01）：全片核心镜头 S30",
+   "start": 108.5,
+   "end": 117.0,
+   "lyric": "",
+   "material": "M09",
+   "picture": "一只飞蛾飞来，落在他的眉眼上（他的反应以原片为准，不剪辑制造）",
+   "framing": "特，停留约 8.5 秒",
+   "notes": "全片核心镜头。接近原速（至多轻微慢放），不加字幕、不推镜、不加特效；与 S16b 的父亲伏笔呼应，不点破",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-2016-moth-highlight.mp4",
+    "in": 0.0,
+    "note": "YouTube 非官方飞蛾特写片段 0:00；640×360，高于央视 270p，但不是完整落下过程"
+   }
+  },
+  {
+   "id": "S31",
+   "section": "倒下（间奏 1:40–2:01）：全片核心镜头 S30",
+   "start": 117.0,
+   "end": 121.0,
+   "lyric": "",
+   "material": "M09",
+   "picture": "约第 25 分钟，摘下袖标；双手捂脸被担架抬出，全场起立",
+   "framing": "中→全",
+   "notes": "中间绑绷带再试的过程略去，顺序不颠倒",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-first-half.mp4",
+    "in": 1828.6,
+    "note": "30:29 担架上捂脸",
+    "speed": 0.9
+   }
+  },
+  {
+   "id": "S32",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 121.0,
+   "end": 124.0,
+   "lyric": "爱已不能动",
+   "material": "M09",
+   "picture": "加时中场休息，他走到埃德尔身边说话",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-extra-time.mp4",
+    "in": 947.3,
+    "speed": 0.8,
+    "note": "加时中场 15:47.3–15:49.9，他和埃德尔说话（确定在进球前），270p"
+   }
+  },
+  {
+   "id": "S33",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 124.0,
+   "end": 129.0,
+   "lyric": "还有什么值得我心痛",
+   "material": "M09",
+   "picture": "加时中场，他的脸",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-extra-time.mp4",
+    "in": 976.95,
+    "speed": 0.5,
+    "note": "16:17.0–16:19.9 加时中场他的脸，270p"
+   }
+  },
+  {
+   "id": "S34",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 129.0,
+   "end": 133.0,
+   "lyric": "想你的天空下起雨来",
+   "material": "M09",
+   "picture": "加时，葡萄牙推进（制胜进攻的开始）",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-eder-winner.mp4",
+    "in": 40.0,
+    "note": "0:40–0:44 战术机位，制胜进攻推进，1080p"
+   }
+  },
+  {
+   "id": "S35",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 133.0,
+   "end": 136.7,
+   "lyric": "",
+   "material": "M09",
+   "picture": "推进继续",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-eder-winner.mp4",
+    "in": 44.0,
+    "note": "0:44–0:47.7 同一机位连续"
+   }
+  },
+  {
+   "id": "S36",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 136.7,
+   "end": 140.6,
+   "lyric": "没人心疼的黑夜",
+   "material": "M09",
+   "picture": "球到埃德尔附近",
+   "framing": "特",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-eder-winner.mp4",
+    "in": 47.7,
+    "note": "0:47.7–0:51.6 同一机位连续"
+   }
+  },
+  {
+   "id": "S37",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 140.6,
+   "end": 144.7,
+   "lyric": "脸颊两行咸咸的泪水",
+   "material": "M09",
+   "picture": "埃德尔拿球、转身",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-eder-winner.mp4",
+    "in": 82.6,
+    "speed": 0.8,
+    "note": "1:22.6 低机位：埃德尔拿球、扛住科斯切尔尼、转身"
+   }
+  },
+  {
+   "id": "S38",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 144.7,
+   "end": 148.8,
+   "lyric": "是你哦是你",
+   "material": "M09",
+   "picture": "埃德尔第 109 分钟起脚，球飞向球门",
+   "framing": "全",
+   "notes": "起脚卡在“是你”",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-eder-winner.mp4",
+    "in": 85.9,
+    "speed": 0.6,
+    "note": "1:25.9 起脚约 1:26.2（落在“是你”），约 1:28 入网"
+   }
+  },
+  {
+   "id": "S39",
+   "section": "被接住（主歌二 2:01–2:34.8）",
+   "start": 148.8,
+   "end": 154.8,
+   "lyric": "望穿泪水肝肠寸断",
+   "material": "M09",
+   "picture": "球进，他在替补席前和教练组一起嘶吼",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-extra-time.mp4",
+    "in": 1334.4,
+    "speed": 0.65,
+    "note": "22:14.4 进球后回放：他在替补席前和教练组嘶吼庆祝，270p"
+   }
+  },
+  {
+   "id": "S40",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 154.8,
+   "end": 159.0,
+   "lyric": "你怎么舍得让我的泪",
+   "material": "M09",
+   "picture": "终场哨响，他和教练组相拥、捂脸痛哭",
+   "framing": "近",
+   "notes": "硬切；全曲第一次放开",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-coach-ronaldo.mp4",
+    "in": 24.9,
+    "crop": [
+     1,
+     0.316,
+     0,
+     0.25
+    ],
+    "note": "0:24.9 终场哨响与教练组相拥、捂脸痛哭（竖屏裁成横屏，约 342p）"
+   }
+  },
+  {
+   "id": "S41",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 159.0,
+   "end": 162.7,
+   "lyric": "流向海",
+   "material": "M09",
+   "picture": "换上 7 号球衣、戴着袖标回到场中",
+   "framing": "特",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-cctv-ceremony.mp4",
+    "in": 36.0,
+    "note": "颁奖 0:36 换上 7 号球衣、戴袖标回到场中擦脸（戴袖标瞬间无素材），270p"
+   }
+  },
+  {
+   "id": "S42",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 162.7,
+   "end": 167.0,
+   "lyric": "付出的感情",
+   "material": "M09",
+   "picture": "举起德劳内杯",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-trophy.mp4",
+    "in": 3.2,
+    "note": "0:03.2 举起德劳内杯，1080p"
+   }
+  },
+  {
+   "id": "S43",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 167.0,
+   "end": 171.0,
+   "lyric": "永远找不回来",
+   "material": "M10",
+   "picture": "2019 欧国联，波尔图主场举杯",
+   "framing": "全",
+   "notes": "小标：2019",
+   "label": "2019",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M10-uefa-trophy.mp4",
+    "in": 83.6,
+    "note": "1:23.6 2019 波尔图举杯，烟花，1080p"
+   }
+  },
+  {
+   "id": "S44",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 171.0,
+   "end": 175.0,
+   "lyric": "你怎么舍得让我的爱",
+   "material": "M11",
+   "picture": "2021 对爱尔兰，点球被扑",
+   "framing": "全",
+   "notes": "小标：2021",
+   "label": "2021",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M11-fai-highlights.mp4",
+    "in": 246.4,
+    "note": "4:06.4 点球被巴祖努扑出，1080p"
+   }
+  },
+  {
+   "id": "S45",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 175.0,
+   "end": 178.9,
+   "lyric": "流向海",
+   "material": "M11",
+   "picture": "第 89 分钟扳平后，他奔跑振臂",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M11-fai-highlights.mp4",
+    "in": 571.2,
+    "note": "9:31.2 第 89 分钟扳平后奔跑振臂（避开 570.6–571.1 甩镜）"
+   }
+  },
+  {
+   "id": "S46",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 178.9,
+   "end": 182.8,
+   "lyric": "伤心的往事一幕幕",
+   "material": "M12",
+   "picture": "2022 世界杯替补席，手托下巴",
+   "framing": "近",
+   "notes": "小标：2022 · 卡塔尔",
+   "label": "2022 · 卡塔尔",
+   "title": null,
+   "clip": {
+    "file": "reference/cr7-leihai-douyin.mp4",
+    "in": 50.5,
+    "note": "天足转载样本，带台标，仅预演用：2022 替补席手托下巴"
+   }
+  },
+  {
+   "id": "S47",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 182.8,
+   "end": 186.0,
+   "lyric": "就像潮水",
+   "material": "M12",
+   "picture": "摩洛哥头球破门",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M12-fifa-highlights.mp4",
+    "in": 194.3,
+    "note": "3:14.3 直播远景：恩内斯里头球，约 3:17.2 入网，1080p"
+   }
+  },
+  {
+   "id": "S48",
+   "section": "喜悦，然后潮水回来（副歌二 2:34.8–3:09）",
+   "start": 186.0,
+   "end": 189.0,
+   "lyric": "将我淹埋",
+   "material": "M12",
+   "picture": "通道里，白衣 7 号一手捂脸迎面走来",
+   "framing": "中，背面",
+   "notes": "只给 3 秒，向天足致意",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M12-fifa-highlights.mp4",
+    "in": 704.8,
+    "note": "11:44.8 通道：白衣 7 号一手捂脸迎面走来，工作人员伸手扶他，1080p"
+   }
+  },
+  {
+   "id": "S49",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 189.0,
+   "end": 191.5,
+   "lyric": "（连接）",
+   "material": "M13",
+   "picture": "2024 对斯洛文尼亚，加时点球被奥布拉克扑出",
+   "framing": "全",
+   "notes": "小标：2024 · 法兰克福",
+   "label": "2024 · 法兰克福",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M13-fox-highlights.mp4",
+    "in": 495.5,
+    "note": "8:15.5 加时点球被奥布拉克扑出（直播远景），1080p"
+   }
+  },
+  {
+   "id": "S50",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 191.5,
+   "end": 193.8,
+   "lyric": "",
+   "material": "M13",
+   "picture": "加时中场，他掩面哭，队友围上来",
+   "framing": "近",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M13-fox-highlights.mp4",
+    "in": 520.0,
+    "note": "8:40 加时中场他低头掩面哭，队友围上来（是否佩佩的手无法确认）"
+   }
+  },
+  {
+   "id": "S51",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 193.8,
+   "end": 197.0,
+   "lyric": "闭上了双眼",
+   "material": "M13",
+   "picture": "点球大战，他第一个走向点位",
+   "framing": "中，背面",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M14-fox-penalties.mp4",
+    "in": 200.5,
+    "note": "FOX 1080p 点球集锦 3:20.5：远景中他从中圈走向点位；保留 FOX 角标"
+   }
+  },
+  {
+   "id": "S52",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 197.0,
+   "end": 200.6,
+   "lyric": "还看见和你的缠绵",
+   "material": "M13",
+   "picture": "点球大战第一罚：站定、助跑、罚进",
+   "framing": "近",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M13-fox-highlights.mp4",
+    "in": 634.0,
+    "note": "10:34 点球大战第一罚：站定、助跑、罚进（远景）"
+   }
+  },
+  {
+   "id": "S53",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 200.6,
+   "end": 203.0,
+   "lyric": "眼角的泪水",
+   "material": "M13",
+   "picture": "罚进；转身向看台举起手",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M13-fox-highlights.mp4",
+    "in": 639.6,
+    "speed": 0.8,
+    "note": "10:39.6 双手合十→举手向看台→手按胸口；10:41.7 硬切"
+   }
+  },
+  {
+   "id": "S54",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 203.0,
+   "end": 206.9,
+   "lyric": "洗不去心中",
+   "material": "M14",
+   "picture": "对法国，点球大战出局，法国球员冲出",
+   "framing": "全",
+   "notes": "小标：四天后 · 汉堡",
+   "label": "四天后 · 汉堡",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M14-fox-penalties.mp4",
+    "in": 372.9,
+    "speed": 0.78,
+    "note": "6:12.9 特奥罚进后法国球员冲出，1080p；6:16.1 硬切"
+   }
+  },
+  {
+   "id": "S55",
+   "section": "互相接住（连接 + 桥段 3:09–3:33.5）",
+   "start": 206.9,
+   "end": 213.5,
+   "lyric": "一遍一遍的誓言",
+   "material": "M14",
+   "picture": "佩佩伏在他肩上痛哭，他抱着佩佩",
+   "framing": "中，停留约 6.6 秒",
+   "notes": "全曲最响处，画面不推；“誓言”长音结束即转调，硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "reference/cr7-leihai-douyin.mp4",
+    "in": 194.0,
+    "note": "天足转载样本，带台标，仅预演用：佩佩伏在他肩上"
+   }
+  },
+  {
+   "id": "S56",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 213.5,
+   "end": 219.5,
+   "lyric": "（转调）→ 你怎么舍得让我的泪",
+   "material": "M15",
+   "picture": "2025 欧国联决赛：慕尼黑球场一瞥，接第 61 分钟凌空扳平（射门落在 3:35.9 人声进入附近）",
+   "framing": "全",
+   "notes": "小标：2025 · 慕尼黑 · 欧国联决赛；切点卡在转调 3:33.5",
+   "label": "2025 · 慕尼黑 · 欧国联决赛",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M15-tudn-extended.mp4",
+    "in": 654.8,
+    "speed": 0.5,
+    "note": "TUDN 10:54.8 第 61 分钟门德斯传中、他近距离扳平（约 10:56 入网），放慢使射门落在转调后 2.4 秒"
+   }
+  },
+  {
+   "id": "S57",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 219.5,
+   "end": 223.8,
+   "lyric": "流向海",
+   "material": "M15",
+   "picture": "第 88 分钟被换下，他回到替补席拿起外套",
+   "framing": "中",
+   "notes": "硬切；与 S28/S29 呼应",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M15-tudn-extended.mp4",
+    "in": 900.45,
+    "speed": 0.72,
+    "note": "TUDN 15:00.45 被换下后回到替补席拿外套（无一瘸一拐离场的画面）"
+   }
+  },
+  {
+   "id": "S58",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 223.8,
+   "end": 226.5,
+   "lyric": "付出的感情",
+   "material": "M15",
+   "picture": "场边，他看着点球大战",
+   "framing": "近",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M15-tudn-extended.mp4",
+    "in": 1249.6,
+    "note": "TUDN 20:49.6 点球大战中他坐在替补席，双手捂脸后合十"
+   }
+  },
+  {
+   "id": "S59",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 226.5,
+   "end": 229.0,
+   "lyric": "永远找不回来",
+   "material": "M15",
+   "picture": "内维斯罚进最后一球",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M15-tudn-extended.mp4",
+    "in": 1441.4,
+    "note": "TUDN 24:01.4 内维斯助跑罚进"
+   }
+  },
+  {
+   "id": "S60",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 229.0,
+   "end": 232.0,
+   "lyric": "",
+   "material": "M15",
+   "picture": "他冲进场内，跪下把脸埋进草地",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M15-tudn-extended.mp4",
+    "in": 1457.6,
+    "note": "TUDN 24:17.6 穿训练外套跪地、额头贴草地、双手抱头，工作人员手放在他背上（看不到脸）"
+   }
+  },
+  {
+   "id": "S61",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 232.0,
+   "end": 236.0,
+   "lyric": "你怎么舍得让我的爱",
+   "material": "M16",
+   "picture": "2026 世界杯 1/8 决赛，西班牙第 91 分钟进球",
+   "framing": "全",
+   "notes": "小标：2026 · 最后一届世界杯",
+   "label": "2026 · 最后一届世界杯",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M16-fox-highlights.mp4",
+    "in": 466.8,
+    "note": "7:46.8 西班牙进攻，约 7:49 射门入网（梅里诺），1080p"
+   }
+  },
+  {
+   "id": "S62",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 236.0,
+   "end": 240.0,
+   "lyric": "流向海",
+   "material": "M16",
+   "picture": "终场后他望向看台，忍住，低下头",
+   "framing": "近",
+   "notes": "不慢放",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M16-fox-highlights.mp4",
+    "in": 640.45,
+    "speed": 0.62,
+    "note": "10:40.45 终场后站在球门后望向看台，呼气、低头；没有哭、没有捂眼挥手。原片 2.55 秒放慢铺满"
+   }
+  },
+  {
+   "id": "S63",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 240.0,
+   "end": 244.0,
+   "lyric": "伤心的往事一幕幕",
+   "material": "M01",
+   "picture": "回到里斯本：他的背影",
+   "framing": "中",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 425.0,
+    "note": "7:05 背影，红衣 7 号"
+   }
+  },
+  {
+   "id": "S64",
+   "section": "最后一次被接住，最后一次留不住（转调 + 末段副歌 3:33.5–4:11）",
+   "start": 244.0,
+   "end": 251.0,
+   "lyric": "就像潮水将我淹埋",
+   "material": "M01",
+   "picture": "序里那张脸，放慢；人声在“淹埋”上结束",
+   "framing": "中，静止",
+   "notes": "4:11 黑场",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M01-fox-highlights.mp4",
+    "in": 412.2,
+    "speed": 0.45,
+    "note": "与 S08 同一镜头放慢一半，作首尾呼应"
+   }
+  },
+  {
+   "id": "S65",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 251.0,
+   "end": 269.0,
+   "lyric": "（尾奏回落，4:16 最低）",
+   "material": "M17 / M18",
+   "picture": "更衣柜前挂着的一件葡萄牙球衣（告别视频画面）",
+   "framing": "特，静止",
+   "notes": "大字（两行）：*Aos portugueses, chegou o dia de devolver a camisola 7 da seleção de todos nós.* / 是时候交还我们所有人的国家队 7 号球衣了。约 18 秒，读完后留白",
+   "label": null,
+   "title": "Aos portugueses, chegou o dia de devolver a camisola 7 da seleção de todos nós.\n是时候交还我们所有人的国家队 7 号球衣了。",
+   "clip": {
+    "file": "sources/raw/M17-cristiano-goodbye.mp4",
+    "in": 18.6,
+    "speed": 0.16,
+    "crop": [
+     1,
+     0.82,
+     0,
+     0
+    ],
+    "note": "告别视频 0:18.6 更衣柜里挂着的球衣，裁掉底部英文字幕，放慢铺满"
+   }
+  },
+  {
+   "id": "S66",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 269.0,
+   "end": 273.5,
+   "lyric": "（主涌起）",
+   "material": "M18",
+   "picture": "布拉加：葡萄牙队员和球童穿着 7 号入场",
+   "framing": "全",
+   "notes": "小标：2026 年 11 月 14 日 · 布拉加；切点卡在 4:29.0",
+   "label": "2026 年 11 月 14 日 · 布拉加",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M18-waqify-tribute.mp4",
+    "in": 8.5,
+    "note": "Waqify 第三方致敬短片 0:08.5：葡萄牙 7 号球衣队列入场；640×360，画面带英文字幕与水印，仅作粗剪"
+   }
+  },
+  {
+   "id": "S67",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 273.5,
+   "end": 276.0,
+   "lyric": "（二次推高）",
+   "material": "M18",
+   "picture": "第 7 分钟，比赛停下，全场起立鼓掌",
+   "framing": "大全",
+   "notes": "切点卡在 4:33.5",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M18-waqify-tribute.mp4",
+    "in": 10.5,
+    "note": "Waqify 第三方致敬短片 0:10.5：第 7 分钟看台起立鼓掌；640×360，画面带英文字幕与水印，仅作粗剪"
+   }
+  },
+  {
+   "id": "S68",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 276.0,
+   "end": 277.5,
+   "lyric": "",
+   "material": "M09",
+   "picture": "2016 年捧杯后背对镜头面向看台",
+   "framing": "中",
+   "notes": "年份小标或画质差异区分时空",
+   "label": "2016",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M09-uefa-celebrates.mp4",
+    "in": 18.3,
+    "note": "0:18.3 捧杯背对镜头面向看台，7 号可见，1080p"
+   }
+  },
+  {
+   "id": "S69",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 277.5,
+   "end": 279.0,
+   "lyric": "",
+   "material": "M18",
+   "picture": "大屏幕上他的剪影，“POR7UGAL”",
+   "framing": "全",
+   "notes": "硬切",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M18-waqify-tribute.mp4",
+    "in": 12.5,
+    "note": "Waqify 第三方致敬短片 0:12.5：球场大屏幕 POR7UGAL 剪影；640×360，画面带英文字幕与水印，仅作粗剪"
+   }
+  },
+  {
+   "id": "S70",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 279.0,
+   "end": 280.5,
+   "lyric": "",
+   "material": "M13",
+   "picture": "2024 点球大战罚进后向看台举手",
+   "framing": "中",
+   "notes": "同 S68",
+   "label": "2024",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M13-fox-highlights.mp4",
+    "in": 638.75,
+    "speed": 0.6,
+    "note": "10:38.75 罚进后双手合十向看台"
+   }
+  },
+  {
+   "id": "S71",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 280.5,
+   "end": 282.0,
+   "lyric": "",
+   "material": "M16",
+   "picture": "2026 终场后他望向看台",
+   "framing": "中",
+   "notes": "同 S68；4:42 音乐开始回落",
+   "label": "2026",
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M16-fox-highlights.mp4",
+    "in": 640.45,
+    "note": "同 S62 的镜头原速：2026 终场后望向看台（原定挥手无素材）"
+   }
+  },
+  {
+   "id": "S72",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 282.0,
+   "end": 286.5,
+   "lyric": "（回落）",
+   "material": "M17",
+   "picture": "童年：马德拉的土场上，一个小男孩追着球跑（告别视频里的老胶片）",
+   "framing": "全，背面",
+   "notes": "叠化",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M17-cristiano-goodbye.mp4",
+    "in": 280.6,
+    "speed": 0.75,
+    "crop": [
+     1,
+     0.84,
+     0,
+     0
+    ],
+    "note": "告别视频 4:40.6 童年老胶片，裁字幕"
+   }
+  },
+  {
+   "id": "S72b",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 286.5,
+   "end": 293.0,
+   "lyric": "（回落）",
+   "material": "M02",
+   "picture": "2003 年，18 岁的他在场上奔跑",
+   "framing": "全，背面",
+   "notes": "叠化",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M02-portugal-debut-2003.mp4",
+    "in": 344.9,
+    "speed": 0.48,
+    "note": "首秀 5:45 奔跑近景"
+   }
+  },
+  {
+   "id": "S73",
+   "section": "尾奏：交还（4:11–5:02，实测：4:29.0 主涌起，4:33.5 二次推高，4:42 回落，4:53 淡出，4:59.5 静音）",
+   "start": 293.0,
+   "end": 302.0,
+   "lyric": "（淡出，4:59.5 静音）",
+   "material": "M02",
+   "picture": "他的背影，16 号，渐黑",
+   "framing": "全",
+   "notes": "4:58 起小字：2003 – 2026；4:59.5 黑场至结束",
+   "label": null,
+   "title": null,
+   "clip": {
+    "file": "sources/raw/M02-portugal-debut-2003.mp4",
+    "in": 129.1,
+    "speed": 0.45,
+    "note": "首秀 2:09 背影“C. RONAL… 16”，放慢后黑场"
+   },
+   "end_card": "2003 – 2026"
+  }
+ ]
+}

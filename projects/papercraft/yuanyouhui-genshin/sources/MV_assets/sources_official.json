@@ -1,0 +1,72 @@
+[
+  {
+    "file": "scenery/01_inazuma_day.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210715/2021071516521972191.jpg",
+    "label": "稻妻官网白天背景",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 152389
+  },
+  {
+    "file": "scenery/02_inazuma_dusk.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210715/2021071516524062780.jpg",
+    "label": "稻妻官网黄昏背景",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 141283
+  },
+  {
+    "file": "scenery/03_inazuma_panorama.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210719/2021071920203256336.jpg",
+    "label": "稻妻地区全景",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 264848
+  },
+  {
+    "file": "scenery/04_ritou.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619015166388.jpg",
+    "label": "Ritou",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 316029
+  },
+  {
+    "file": "scenery/05_inazuma_city.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619022571627.jpg",
+    "label": "Inazuma City",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 245412
+  },
+  {
+    "file": "scenery/06_chinju_forest.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619023818196.jpg",
+    "label": "Chinju Forest",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 245293
+  },
+  {
+    "file": "scenery/07_narukami_shrine.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619024969516.jpg",
+    "label": "Grand Narukami Shrine",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 273014
+  },
+  {
+    "file": "scenery/12_nazuchi_beach.jpg",
+    "url": "https://webstatic.hoyoverse.com/upload/uploadstatic/contentweb/20210716/2021071619040665249.jpg",
+    "label": "Nazuchi Beach",
+    "source_page": "https://genshin.hoyoverse.com/en/map",
+    "bytes": 204242
+  },
+  {
+    "file": "characters/yoimiya/05_official_desktop.png",
+    "url": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/593e6a6d5d8836ca2ab5c27a98593e58_2669475025677636265.png",
+    "label": "宵宫官网横版立绘",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 502627
+  },
+  {
+    "file": "characters/yoimiya/06_official_mobile.png",
+    "url": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/06/29/477828c8143db56cf4bf8f4794dc366a_6260604716479682113.png",
+    "label": "宵宫官网竖版立绘",
+    "source_page": "https://genshin.hoyoverse.com/en/character/inazuma",
+    "bytes": 255439
+  }
+]

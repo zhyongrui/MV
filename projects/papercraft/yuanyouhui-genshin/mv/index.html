@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="lyrics.js"></script>
+    <style>
+      /* 字体按片中用到的字裁剪：改了文案后跑 tools/subset_fonts.py */
+      @font-face {
+        font-family: "Noto Serif SC";
+        font-weight: 600;
+        src: url("assets/fonts/noto-serif-sc-600.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Ma Shan Zheng";
+        src: url("assets/fonts/ma-shan-zheng-400.woff2") format("woff2");
+      }
+      /* 配色与字体见 DESIGN.md */
+      :root {
+        --amber: #f3a953;
+        --vermilion: #d8452e;
+        --washi: #f7eedc;
+        --night: #1c2347;
+        --mint: #8fd3be;
+        --font-brush: "Ma Shan Zheng", serif;
+        --font-lyric: "Noto Serif SC", serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #07080f;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #07080f;
+        font-family: var(--font-lyric);
+      }
+
+      /* ---------- 场景骨架 ---------- */
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        background: #07080f;
+      }
+      .cam {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 50%;
+      }
+      .cam > img.full {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 58%, rgba(6, 7, 18, 0.55) 100%);
+      }
+      .warm {
+        position: absolute;
+        inset: 0;
+        mix-blend-mode: soft-light;
+        background: radial-gradient(circle at 70% 30%, rgba(255, 196, 120, 0.7), rgba(216, 69, 46, 0.25) 80%);
+      }
+
+      /* 裁切相片：外框定大小，内图按裁切区域放大定位 */
+      .photo {
+        position: absolute;
+        overflow: hidden;
+      }
+      .photo > img {
+        position: absolute;
+        max-width: none;
+      }
+      .polaroid {
+        position: absolute;
+        background: #fbf7ee;
+        padding: 26px 26px 0;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      }
+      .polaroid .photo {
+        position: relative;
+      }
+      .polaroid .cap {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-brush);
+        font-size: 64px;
+        color: var(--night);
+      }
+
+      .spr {
+        position: absolute;
+      }
+      .spr > img {
+        display: block;
+        width: 100%;
+      }
+      .sticker {
+        position: absolute;
+        filter: drop-shadow(0 0 0 #fff) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+      }
+      .sticker img {
+        display: block;
+        width: 100%;
+      }
+
+      /* ---------- 粒子 ---------- */
+      .pt {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .pt-petal {
+        width: 22px;
+        height: 14px;
+        border-radius: 60% 10% 60% 10%;
+        background: linear-gradient(135deg, #ffd6e3, #f29bb7);
+      }
+      .pt-mote {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #ffe2a8;
+        box-shadow: 0 0 12px 5px rgba(243, 169, 83, 0.5);
+      }
+      .pt-glint {
+        width: 30px;
+        height: 30px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(190, 225, 255, 0) 70%);
+      }
+      .pt-bokeh {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 200, 120, 0.55), rgba(255, 200, 120, 0) 70%);
+      }
+
+      .night {
+        position: absolute;
+        inset: 0;
+        mix-blend-mode: multiply;
+        opacity: 0.8;
+        background: radial-gradient(circle at 50% 35%, rgba(80, 92, 165, 0.9), rgba(20, 24, 58, 0.97) 85%);
+      }
+      .lamp {
+        position: absolute;
+        inset: 0;
+        mix-blend-mode: screen;
+        background: radial-gradient(circle at 22% 68%, rgba(243, 169, 83, 0.32), rgba(0, 0, 0, 0) 32%),
+          radial-gradient(circle at 80% 58%, rgba(216, 69, 46, 0.26), rgba(0, 0, 0, 0) 30%);
+      }
+      .pt-firefly {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #eaffc8;
+        box-shadow: 0 0 14px 6px rgba(200, 255, 170, 0.55);
+      }
+      .pt-star {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #fff8e6;
+        box-shadow: 0 0 8px 2px rgba(255, 248, 230, 0.6);
+      }
+      .pt-lantern {
+        width: 44px;
+        height: 58px;
+        border-radius: 12px 12px 18px 18px;
+        background: linear-gradient(180deg, #ffd88a, #f08a3a);
+        box-shadow: 0 0 40px 14px rgba(243, 169, 83, 0.5);
+      }
+      canvas.fw {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .card {
+        position: absolute;
+        border: 12px solid #fbf7ee;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+      .card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* ---------- 道具 ---------- */
+      .lamp-glow {
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        margin: -130px 0 0 -130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 214, 140, 0.85), rgba(255, 170, 80, 0.25) 40%, rgba(255, 170, 80, 0) 70%);
+        mix-blend-mode: screen;
+      }
+      .ticket-ink {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        transform-origin: 50% 50%;
+      }
+      .ticket-ink .t-main {
+        font-family: var(--font-brush);
+        font-size: 104px;
+        color: var(--vermilion);
+        line-height: 1;
+      }
+      .ticket-ink .t-sub {
+        font-size: 30px;
+        line-height: 1.6;
+        color: #5a3520;
+        letter-spacing: 0.2em;
+      }
+      .seal {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        border: 6px solid var(--vermilion);
+        border-radius: 12px;
+        color: var(--vermilion);
+        font-family: var(--font-brush);
+        font-size: 44px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        opacity: 0.88;
+      }
+      .sunrays {
+        position: absolute;
+        width: 1400px;
+        height: 1400px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(rgba(255, 220, 150, 0.6) 0deg 7deg, rgba(255, 220, 150, 0) 7deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 66%);
+        mask-image: radial-gradient(circle, #000 15%, transparent 66%);
+        mix-blend-mode: screen;
+      }
+      .rays {
+        position: absolute;
+        inset: -200px;
+        background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 90px, rgba(225, 240, 255, 0.16) 90px 150px, rgba(255, 255, 255, 0) 150px 260px);
+        mix-blend-mode: screen;
+      }
+      .sheep {
+        position: absolute;
+        width: 150px;
+      }
+
+      /* ---------- 全局叠层：胶片颗粒与漏光 ---------- */
+      #grain {
+        position: absolute;
+        inset: 0;
+        z-index: 900;
+        pointer-events: none;
+        opacity: 0.09;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      }
+      #leak {
+        position: absolute;
+        left: -800px;
+        top: -400px;
+        width: 2200px;
+        height: 1900px;
+        z-index: 901;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: screen;
+        background: radial-gradient(ellipse at center, rgba(255, 190, 110, 0.75), rgba(255, 120, 60, 0.3) 35%, rgba(255, 120, 60, 0) 65%);
+      }
+      #fade {
+        position: absolute;
+        inset: 0;
+        z-index: 950;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ---------- 歌词 ---------- */
+      #lyrics {
+        position: absolute;
+        inset: 0;
+        z-index: 1000;
+        pointer-events: none;
+      }
+      .lyr {
+        position: absolute;
+        visibility: hidden;
+      }
+      .lyr .ch {
+        display: inline-block;
+      }
+      .lyr-v {
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: var(--washi);
+        text-shadow: 0 0 18px rgba(10, 10, 28, 0.95), 0 0 4px rgba(10, 10, 28, 0.9);
+        padding: 30px 20px;
+        border-right: 2px solid rgba(243, 169, 83, 0.75);
+        background: radial-gradient(ellipse at center, rgba(10, 10, 28, 0.5), rgba(10, 10, 28, 0.18) 60%, rgba(10, 10, 28, 0) 85%);
+      }
+      .lyr-plaque {
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        width: max-content;
+        padding: 26px 54px;
+        font-size: 56px;
+        font-weight: 600;
+        color: var(--washi);
+        background: linear-gradient(180deg, #8b5530, #4a2b18);
+        border: 6px solid #2e1a0d;
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(8, 10, 25, 0.5), inset 0 0 0 3px rgba(243, 169, 83, 0.35);
+        transform-origin: 50% -130px;
+      }
+      .lyr-plaque::before,
+      .lyr-plaque::after {
+        content: "";
+        position: absolute;
+        top: -130px;
+        width: 4px;
+        height: 130px;
+        background: #2e1a0d;
+      }
+      .lyr-plaque::before {
+        left: 22%;
+      }
+      .lyr-plaque::after {
+        right: 22%;
+      }
+
+      /* 副歌用横排：字一个个弹出来，节奏更跳 */
+      .lyr-h {
+        left: 0;
+        right: 0;
+        top: 870px;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 66px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: var(--washi);
+        text-shadow: 0 0 20px rgba(10, 10, 28, 0.95), 0 0 5px rgba(10, 10, 28, 0.9);
+        padding: 18px 0 22px;
+        background: radial-gradient(ellipse 40% 60% at 50% 55%, rgba(10, 10, 28, 0.55), rgba(10, 10, 28, 0) 100%);
+      }
+      .chat {
+        position: absolute;
+        width: 290px;
+        height: 290px;
+        border-radius: 50%;
+        background: var(--washi);
+        box-shadow: 0 0 0 6px rgba(243, 169, 83, 0.9), 0 18px 40px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+      .chat img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .screen {
+        position: absolute;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 0 60px 10px rgba(255, 250, 235, 0.45);
+      }
+      .screen img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(1.12) saturate(0.92) contrast(0.95);
+      }
+
+      .title-v {
+        position: absolute;
+        writing-mode: vertical-rl;
+        font-family: var(--font-brush);
+        font-size: 200px;
+        color: var(--washi);
+        text-shadow: 0 0 34px rgba(10, 10, 28, 0.85);
+        letter-spacing: 0.08em;
+      }
+      .credit {
+        position: absolute;
+        font-size: 34px;
+        font-weight: 600;
+        color: var(--washi);
+        text-shadow: 0 0 12px rgba(10, 10, 28, 0.95);
+        letter-spacing: 0.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 第二版：全曲 253.05 秒 -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="253.05" data-width="1920" data-height="1080">
+      <div id="stage"></div>
+      <!-- 第一眼：角色 PV 的动画片段（静音），层级与 s04 相同 -->
+      <div id="clip04" style="position:absolute;inset:0;z-index:13;opacity:0;visibility:hidden;overflow:hidden">
+        <div class="vcam" style="position:absolute;inset:0">
+          <video id="v04" class="clip" data-start="23.9" data-duration="9.5" data-media-start="0" data-track-index="2" src="assets/pv/clip_shop.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+        </div>
+        <div class="warm"></div>
+        <div class="vignette"></div>
+      </div>
+      <!-- 尾奏：角色 PV 的海边烟火片段（放慢到 1.6 倍，静音），层级在构建时设成与 s62 相同 -->
+      <div id="clip62" style="position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden">
+        <div class="vcam" style="position:absolute;inset:0">
+          <video id="v62" class="clip" data-start="214.9" data-duration="7.0" data-media-start="0" data-track-index="4" src="assets/pv/clip_fireworks.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+        </div>
+        <div class="vignette"></div>
+      </div>
+      <!-- 间奏：角色 PV 的夜海片段（静音），层级在构建时设成与 s32 相同 -->
+      <div id="clip32" style="position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden">
+        <div class="vcam" style="position:absolute;inset:0">
+          <video id="v32" class="clip" data-start="120.4" data-duration="6.6" data-media-start="0" data-track-index="3" src="assets/pv/clip_night.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+        </div>
+        <div class="vignette"></div>
+      </div>
+      <div id="grain"></div>
+      <div id="leak"></div>
+      <div id="fade"></div>
+      <div id="lyrics"></div>
+      <audio id="song" data-start="0" data-duration="253.05" data-track-index="1" src="assets/song.mp3" data-volume="1"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const TOTAL = 253.05;
+      const A = "assets/";
+      const G = "assets/gen/";
+      const O = "assets/official/";
+      const P = "assets/pv/"; // 官方 PV 截帧，1472×828（原片裁 1472:828:90:120，去水印和字幕），来源见 reference/pv/sources.md
+      const stage = document.getElementById("stage");
+      const lyricLayer = document.getElementById("lyrics");
+
+      // 固定种子的伪随机，保证每次渲染一致
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const el = (html) => {
+        const d = document.createElement("div");
+        d.innerHTML = html.trim();
+        return d.firstElementChild;
+      };
+      const chars = (s) => [...s].map((c) => `<span class="ch">${c}</span>`).join("");
+
+      // ---------- 积木 ----------
+      // 全屏背景图，可加滤镜
+      const bg = (src, filter = "") => `<div class="cam"><img class="full" src="${src}"${filter ? ` style="filter:${filter}"` : ""}></div>`;
+      const VIG = `<div class="vignette"></div>`;
+
+      // 从原图 [x, y, w, h] 区域裁一块，铺满 W×H 的相框
+      function photo(src, srcW, crop, W, H, { cls = "", style = "" } = {}) {
+        const [x, y, w, h] = crop;
+        const s = Math.max(W / w, H / h);
+        return `<div class="photo ${cls}" style="width:${W}px;height:${H}px;${style}"><img src="${src}" style="width:${srcW * s}px;left:${-x * s}px;top:${-y * s}px"></div>`;
+      }
+
+      function spr(src, { left, bottom, top, width, cls = "", style = "" }) {
+        const pos = [left != null && `left:${left}px`, bottom != null && `bottom:${bottom}px`, top != null && `top:${top}px`].filter(Boolean).join(";");
+        return `<div class="spr ${cls}" style="${pos};width:${width}px;${style}"><img src="${src}"></div>`;
+      }
+      function breathe(target, t0, t1, amp = 8, period = 2.4) {
+        const n = Math.max(1, Math.ceil((t1 - t0) / period));
+        tl.fromTo(target, { y: 0 }, { y: -amp, duration: period / 2, ease: "sine.inOut", yoyo: true, repeat: n * 2 - 1 }, t0);
+      }
+      function kenBurns(scene, t0, t1, from, to, sel = ".cam") {
+        const cam = scene.querySelector(sel);
+        tl.fromTo(cam, from, { ...to, duration: t1 - t0 + 1.6, ease: "none" }, Math.max(0, t0 - 0.8));
+      }
+
+      function particles(scene, kind, n, t0, t1, seed, opts = {}) {
+        const r = mulberry32(seed);
+        const box = document.createElement("div");
+        box.className = "layer";
+        scene.appendChild(box);
+        const span = t1 - t0 + 1.5;
+        const begin = Math.max(0, t0 - 0.8);
+        for (let i = 0; i < n; i++) {
+          const p = document.createElement("div");
+          p.className = "pt pt-" + kind;
+          box.appendChild(p);
+          const x = r() * 1920, y = r() * 1080;
+          if (kind === "petal") {
+            // opts.wind：横向大风
+            const d = (opts.wind ? 3 : 7) + r() * (opts.wind ? 2 : 5);
+            const from = opts.wind ? { x: -60, y: y, rotation: r() * 180 } : { x: x, y: -40, rotation: r() * 180 };
+            const to = opts.wind ? { x: 1980, y: y + 120 + r() * 200, rotation: 720 } : { x: x - 260 - r() * 300, y: 1120, rotation: 540 };
+            tl.fromTo(p, from, { ...to, duration: d, ease: "none", repeat: Math.ceil(span / d) }, Math.max(0, begin - r() * d));
+          } else if (kind === "lantern") {
+            // 孔明灯：从画面下方慢慢升到画外
+            const d = 9 + r() * 6;
+            const sc = 0.45 + r() * 0.8;
+            tl.fromTo(p, { x: x, y: 1140, scale: sc, opacity: 0.95 }, { x: x + (r() - 0.5) * 200, y: -140 - r() * 160, scale: sc * 0.55, opacity: 0.55, duration: d, ease: "none", repeat: Math.ceil(span / d) }, Math.max(0, begin - r() * d * (opts.prefill ? 1 : 0.15)));
+          } else if (kind === "star") {
+            tl.set(p, { x: x, y: y * 0.6 }, begin);
+            const d = 1.4 + r() * 2;
+            tl.fromTo(p, { opacity: 0.15 }, { opacity: 1, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(span / d) * 2 - 1 }, begin + r());
+          } else {
+            const d = 5 + r() * 4;
+            const rise = kind === "mote" ? -260 : kind === "bokeh" ? -80 : -120;
+            tl.fromTo(p, { x: x, y: y, scale: 0.6 + r() * 0.8 }, { x: x + (r() - 0.5) * 220, y: y + rise, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(span / d) }, begin);
+            const f = 0.8 + r() * 1.4;
+            tl.fromTo(p, { opacity: 0 }, { opacity: kind === "bokeh" ? 0.8 : 1, duration: f, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(span / f) * 2 - 1 }, begin + r() * 1.2);
+          }
+        }
+        return box;
+      }
+
+      function sheepSVG() {
+        return `<svg viewBox="0 0 110 80" style="width:150px;display:block"><g fill="#fbf7ee" stroke="#5a3520" stroke-width="3"><circle cx="40" cy="38" r="18"/><circle cx="58" cy="32" r="18"/><circle cx="72" cy="42" r="16"/><circle cx="50" cy="50" r="18"/></g><ellipse cx="22" cy="40" rx="11" ry="13" fill="#3a2a22"/><g stroke="#3a2a22" stroke-width="5" stroke-linecap="round"><line x1="44" y1="62" x2="42" y2="76"/><line x1="66" y1="58" x2="68" y2="74"/></g><circle cx="19" cy="37" r="2" fill="#fff"/></svg>`;
+      }
+
+      // 入场券券面（G03 画面坐标：票面主体中心 873,772，倾角 -5.75°；票根中心 1326,724）
+      const TICKET_INK =
+        `<div class="ticket-ink" data-layout-ignore style="left:553px;top:697px;width:640px;height:150px;transform:rotate(-5.75deg)"><div class="t-main">园游会</div><div class="t-sub"><div>入场券</div><div>稻妻 · 夏日祭</div></div></div>` +
+        `<div class="seal" style="left:1271px;top:669px;transform:rotate(-8deg)">夏日<br>祭</div></div>`;
+
+      // ---------- 烟花（画布按时间轴进度重绘，任意跳转结果一致） ----------
+      function fireworks(canvas, tStart, tEnd, seed, area = [200, 120, 1520, 420]) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 1920;
+        canvas.height = 1080;
+        const r = mulberry32(seed);
+        const hues = ["#f3a953", "#ff6a4a", "#f7eedc", "#8fd3be", "#f29bb7", "#ffd36b"];
+        const bursts = [];
+        for (let t = tStart; t < tEnd - 2.6; t += 0.45 + r() * 0.75) {
+          const n = 90 + Math.floor(r() * 60);
+          const ps = [];
+          for (let i = 0; i < n; i++) ps.push({ a: (i / n) * Math.PI * 2 + r() * 0.08, s: 240 + r() * 150 });
+          bursts.push({ t, x: area[0] + r() * area[2], y: area[1] + r() * area[3], c: hues[Math.floor(r() * 6)], c2: hues[Math.floor(r() * 6)], ps });
+        }
+        const RISE = 0.7, LIFE = 2.6;
+        const pos = (b, p, e) => {
+          const k = (1 - Math.exp(-2.2 * e)) / 2.2;
+          return [b.x + Math.cos(p.a) * p.s * k, b.y + Math.sin(p.a) * p.s * k + 55 * e * e];
+        };
+        function draw(T) {
+          ctx.clearRect(0, 0, 1920, 1080);
+          ctx.globalCompositeOperation = "lighter";
+          for (const b of bursts) {
+            const dt = T - b.t;
+            if (dt < 0 || dt > RISE + LIFE) continue;
+            if (dt < RISE) {
+              const y = 1080 - (1080 - b.y) * (1 - Math.pow(1 - dt / RISE, 2));
+              ctx.fillStyle = "rgba(255,230,180,.9)";
+              ctx.beginPath();
+              ctx.arc(b.x, y, 3, 0, 7);
+              ctx.fill();
+              continue;
+            }
+            const e = dt - RISE;
+            if (e < 0.6) {
+              const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, 360);
+              g.addColorStop(0, `rgba(255,220,170,${0.35 * (1 - e / 0.6)})`);
+              g.addColorStop(1, "rgba(255,220,170,0)");
+              ctx.fillStyle = g;
+              ctx.fillRect(b.x - 360, b.y - 360, 720, 720);
+            }
+            ctx.globalAlpha = Math.pow(Math.max(0, 1 - e / LIFE), 1.5);
+            ctx.lineWidth = 4;
+            b.ps.forEach((p, i) => {
+              const [x, y] = pos(b, p, e);
+              const [x0, y0] = pos(b, p, Math.max(0, e - 0.14));
+              ctx.strokeStyle = i % 3 ? b.c : b.c2;
+              ctx.beginPath();
+              ctx.moveTo(x0, y0);
+              ctx.lineTo(x, y);
+              ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+          }
+          ctx.globalCompositeOperation = "source-over";
+        }
+        const proxy = { t: tStart - 1 };
+        tl.fromTo(proxy, { t: tStart - 1 }, { t: tEnd + 1, duration: tEnd - tStart + 2, ease: "none", onUpdate: () => draw(proxy.t) }, tStart - 1);
+      }
+
+      // 视频片段层：静态 HTML 里的 <video> 外层 div，跟随场景淡入、隐藏
+      function clipLayer(id, s, t0, t1) {
+        const w = document.getElementById(id);
+        w.style.zIndex = s.style.zIndex;
+        tl.set(w, { visibility: "visible" }, t0 - 0.6);
+        tl.fromTo(w, { opacity: 0, filter: "blur(14px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.inOut" }, t0 - 0.5);
+        tl.set(w, { filter: "none" }, t0 + 0.45);
+        tl.set(w, { visibility: "hidden" }, t1 + 0.7);
+        tl.fromTo(w.querySelector(".vcam"), { scale: 1.0 }, { scale: 1.05, duration: t1 - t0 + 1, ease: "none" }, t0 - 0.5);
+      }
+
+      // 从伞下往上看的和伞内侧：伞顶在画面上方外面，只露出一圈伞面和伞骨。
+      // "我"举着伞，两个人都在伞下，所以伞不会压在她脸上。
+      function umbrellaTop(night) {
+        const cx = 960, cy = -980, R = 1260;
+        const red = night ? "#8e2418" : "#c8341f";
+        const rim = night ? "#b8452c" : "#ef6a45";
+        let ribs = "";
+        for (let a = 25; a <= 155; a += 6.5) {
+          const rad = (a * Math.PI) / 180;
+          ribs += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(rad) * R}" y2="${cy + Math.sin(rad) * R}" stroke="#5a2a12" stroke-width="5" opacity=".75"/>`;
+        }
+        let petals = "";
+        const r = mulberry32(night ? 77 : 55);
+        for (let i = 0; i < 22; i++) {
+          const a = ((30 + r() * 120) * Math.PI) / 180, d = R - 40 - r() * 170;
+          petals += `<circle cx="${cx + Math.cos(a) * d}" cy="${cy + Math.sin(a) * d}" r="${10 + r() * 12}" fill="#ffd9d0" opacity=".16"/>`;
+        }
+        return `<svg class="umbtop" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+          <defs><radialGradient id="ug${night ? "n" : "d"}" cx="${cx}" cy="${cy}" r="${R}" gradientUnits="userSpaceOnUse">
+            <stop offset=".72" stop-color="${red}"/><stop offset="1" stop-color="${rim}"/></radialGradient></defs>
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#ug${night ? "n" : "d"})" opacity=".96"/>
+          ${petals}${ribs}
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#5a2a12" stroke-width="10"/>
+        </svg>`;
+      }
+
+      // ---------- 素材坐标（原图像素） ----------
+      // 宵宫樱花贺图 2560²：避开左上 logo，取脸部横幅
+      const BDAY25 = { src: O + "yoi_bday25_sakura.webp", w: 2560, crop: [200, 330, 2160, 1215] };
+      // 宵宫"嘘"贺图 2500²
+      const BDAY23 = { src: O + "yoi_bday23_shush.webp", w: 2500, crop: [500, 260, 2060, 1159] };
+
+      // ---------- 场景表（第一段） ----------
+      const SCENES = [
+        {
+          id: "s01", t: [0, 8.6],
+          html: () =>
+            bg(G + "G01.png", "blur(18px) brightness(.55)") +
+            `<div class="spr lamps" style="left:260px;top:170px;width:1400px"><img src="${G}cut/P01.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            const cam = s.querySelector(".cam");
+            tl.fromTo(cam, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.04, duration: 8.5, ease: "power1.out" }, 0);
+            const lamps = s.querySelector(".lamps");
+            tl.fromTo(lamps.firstChild, { filter: "brightness(.2) saturate(.4)" }, { filter: "brightness(1) saturate(1)", duration: 6.4, ease: "power1.in" }, 0.6);
+            tl.fromTo(lamps, { rotation: -1.2, transformOrigin: "50% 0%" }, { rotation: 1.2, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+            // 五盏灯从左到右依次点亮
+            [11, 30.5, 50, 69.5, 89].forEach((px, i) => {
+              const g = el(`<div class="lamp-glow" style="left:${px}%;top:70%"></div>`);
+              lamps.appendChild(g);
+              tl.fromTo(g, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 1.2 + i * 1.15);
+            });
+            particles(s, "bokeh", 16, t0, t1, 101);
+          },
+        },
+        {
+          id: "s02", t: [8.6, 16.5],
+          html: () =>
+            bg(G + "G01.png") + `<div class="warm"></div>` + VIG +
+            `<div class="title-v" style="right:250px;top:110px">园游会</div>` +
+            `<div class="credit c1" style="left:180px;top:860px">词 方文山 · 曲 周杰伦 · 编曲 洪敬尧</div>`,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.16, yPercent: 3 }, { scale: 1.02, yPercent: 0 });
+            particles(s, "petal", 18, t0, t1, 102);
+            particles(s, "mote", 18, t0, t1, 103);
+            tl.from(s.querySelector(".title-v"), { opacity: 0, y: -50, filter: "blur(14px)", duration: 2.2, ease: "power2.out" }, t0 + 0.6);
+            tl.from(s.querySelector(".c1"), { opacity: 0, x: -40, duration: 1.2, ease: "power3.out" }, t0 + 2.6);
+          },
+        },
+        {
+          id: "s03", t: [16.5, 24.5],
+          html: () =>
+            `<div class="cam"><img class="full" src="${G}G03.png">` +
+            TICKET_INK + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, xPercent: 0 }, { scale: 1.22, xPercent: 3, yPercent: -6 });
+            particles(s, "bokeh", 14, t0, t1, 104);
+            tl.from(s.querySelectorAll(".ticket-ink > div"), { opacity: 0, duration: 1.2, ease: "sine.out", stagger: 0.5 }, t0 + 1.0);
+            tl.from(s.querySelector(".seal"), { scale: 2.6, opacity: 0, duration: 0.45, ease: "power4.in" }, t0 + 4.2);
+          },
+        },
+        {
+          id: "s04", t: [24.5, 32.7],
+          html: () => "",
+          anim(s, t0, t1) {
+            // 第一眼：角色 PV 片段，从烟花箱子摇到她手上，再到她本人
+            const w = document.getElementById("clip04");
+            tl.set(w, { visibility: "visible" }, t0 - 0.6);
+            tl.fromTo(w, { opacity: 0, filter: "blur(14px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.inOut" }, t0 - 0.5);
+            tl.set(w, { filter: "none" }, t0 + 0.45);
+            tl.set(w, { visibility: "hidden" }, t1 + 0.7);
+            tl.fromTo(w.querySelector(".vcam"), { scale: 1.0 }, { scale: 1.06, duration: t1 - t0 + 1, ease: "none" }, t0 - 0.5);
+          },
+        },
+        {
+          id: "s05", t: [32.7, 36.6], lines: [1], lyr: { pos: [[1690, 90]] },
+          html: () => bg(G + "G01.png") + `<div class="warm"></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.02, transformOrigin: "48% 52%" }, { scale: 1.28, transformOrigin: "48% 52%" });
+            particles(s, "petal", 16, t0, t1, 107);
+          },
+        },
+        {
+          id: "s06", t: [36.6, 40.6], lines: [2], lyr: { pos: [[1700, 90]] },
+          html: () => `<div class="cam">${photo(O + "yoi_bday25_sakura.webp", 2560, [200, 330, 2160, 1215], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "38% 22%" }, { scale: 1.14, transformOrigin: "38% 22%" });
+            particles(s, "petal", 10, t0, t1, 108);
+          },
+        },
+        {
+          id: "s07", t: [40.6, 44.6], lines: [3], lyr: { pos: [[150, 90]] },
+          html: () => bg(G + "G02.png") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "62% 40%" }, { scale: 1.2, transformOrigin: "62% 40%" });
+            particles(s, "mote", 14, t0, t1, 109);
+          },
+        },
+        {
+          id: "s08", t: [44.6, 48.4], lines: [4], lyr: { pos: [[1690, 90]] },
+          html: () =>
+            `<div class="cam"><img class="full" src="${G}G03.png">` +
+            TICKET_INK +
+            [0, 1, 2].map((i) => `<div class="sheep sh${i}" style="left:${560 + i * 230}px;top:560px">${sheepSVG()}</div>`).join("") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.22, xPercent: 3, yPercent: -6 }, { scale: 1.3, xPercent: 3, yPercent: -8 });
+            particles(s, "petal", 10, t0, t1, 110);
+            // 数羊：三只小羊依次跳过入场券
+            [0, 1, 2].forEach((i) => {
+              const sh = s.querySelector(".sh" + i);
+              tl.fromTo(sh, { opacity: 0, y: 60, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, 45.0 + i * 0.9);
+              tl.to(sh, { y: -46, duration: 0.25, ease: "power1.out", yoyo: true, repeat: 3 }, 45.5 + i * 0.9);
+            });
+          },
+        },
+        {
+          id: "s09", t: [48.4, 52.7], lines: [5], lyr: { pos: [[1690, 90]] },
+          html: () => bg(G + "G04.png") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, xPercent: 3 }, { scale: 1.02, xPercent: -2 });
+            particles(s, "petal", 26, t0, t1, 111, { wind: true });
+          },
+        },
+        {
+          id: "s10", t: [52.7, 56.5], lines: [6], lyr: { pos: [[1690, 110]] },
+          html: () =>
+            bg(G + "G04.png", "blur(14px) brightness(.85)") +
+            `<div class="polaroid pl" style="left:600px;top:110px">${photo(P + "c_night_look.webp", 1472, [760, 10, 640, 640], 640, 640)}<div class="cap">宵宫</div></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.06 }, { scale: 1.0 });
+            particles(s, "petal", 18, t0, t1, 112, { wind: true });
+            const p = s.querySelector(".pl");
+            tl.fromTo(p, { y: 700, rotation: 12 }, { y: 0, rotation: -4, duration: 1.3, ease: "power3.out" }, t0 - 0.3);
+            tl.fromTo(p.querySelector(".photo"), { filter: "brightness(1.35) saturate(.55) sepia(.25)" }, { filter: "brightness(1) saturate(1) sepia(0)", duration: 1.1, ease: "power2.out" }, t0 - 0.2);
+            tl.to(p, { rotation: -2, y: -10, duration: 2.4, ease: "sine.inOut" }, t0 + 1.2);
+          },
+        },
+        {
+          id: "s11", t: [56.5, 60.6], lines: [7], lyr: { pos: [[1700, 70]] },
+          html: () => bg(G + "G05.png") + `<div class="layer" style="overflow:hidden"><div class="rays"></div></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, xPercent: -3 }, { scale: 1.04, xPercent: 2 });
+            tl.fromTo(s.querySelector(".rays"), { x: -120, opacity: 0.4 }, { x: 120, opacity: 1, duration: t1 - t0 + 1, ease: "sine.inOut" }, t0 - 0.5);
+            particles(s, "glint", 22, t0, t1, 113);
+          },
+        },
+        {
+          id: "s12", t: [60.6, 63.6], lines: [8], lyr: { pos: [[120, 120]] },
+          html: () => `<div class="cam">${photo(BDAY23.src, BDAY23.w, BDAY23.crop, 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "48% 30%" }, { scale: 1.0, transformOrigin: "48% 30%" });
+            particles(s, "glint", 12, t0, t1, 114);
+          },
+        },
+        {
+          id: "s13", t: [63.6, 67.1], lines: [9], lyr: { pos: [[1700, 90]] },
+          html: () => `<div class="cam">${photo(O + "summer_festival_art.webp", 2560, [845, 0, 1715, 965], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 摊位上一朵艳阳：祭典摊位前、烟花底下最亮的那个人
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "37% 33%" }, { scale: 1.0, transformOrigin: "37% 33%" });
+            particles(s, "mote", 16, t0, t1, 115);
+          },
+        },
+        {
+          id: "s13b", t: [67.1, 70.9], lines: [10], lyr: { pos: [[1700, 90]] },
+          html: () => bg(P + "c_eat_side.webp") + `<div class="warm"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我悄悄出现你身旁：镜头落在她身侧，像坐到了她旁边
+            kenBurns(s, t0, t1, { scale: 1.0, xPercent: -2, transformOrigin: "40% 50%" }, { scale: 1.1, xPercent: 1, transformOrigin: "40% 50%" });
+          },
+        },
+        {
+          id: "s14", t: [70.9, 74.0], lines: [11], lyr: { pos: [[1700, 90]] },
+          html: () =>
+            bg(P + "c_eat_look.webp") +
+            `<div class="sticker fl" style="left:1180px;top:110px;width:320px"><img src="${O}emo_yoi_flustered.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 你慌乱的模样：吃到一半被看见
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "30% 30%" }, { scale: 1.0, transformOrigin: "30% 30%" });
+            const f = s.querySelector(".fl");
+            tl.from(f, { scale: 0, rotation: -30, duration: 0.45, ease: "back.out(2.4)" }, t0 + 0.2);
+            tl.to(f, { rotation: 6, duration: 0.12, ease: "sine.inOut", yoyo: true, repeat: 9 }, t0 + 0.7);
+          },
+        },
+        {
+          id: "s15", t: [74.0, 77.6], lines: [12], lyr: { pos: [[1700, 110]] },
+          html: () => `<div class="cam">${photo(O + "yoi_bday24_sparkler.webp", 2560, [100, 250, 1800, 1012], 1920, 1080)}</div>` + `<div class="warm"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我微笑安静欣赏：安静地看着她，仙女棒的光
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "26% 30%" }, { scale: 1.1, transformOrigin: "26% 30%" });
+            particles(s, "bokeh", 14, t0, t1, 116);
+          },
+        },
+        {
+          id: "s16", t: [77.6, 80.6], lines: [13], lyr: { style: "h" },
+          html: () => bg(G + "G07.png") + `<div class="glow sun" style="position:absolute;left:1380px;top:-260px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,225,1) 12%,rgba(255,225,150,.55) 35%,rgba(255,225,150,0) 68%);mix-blend-mode:screen"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我顶着大太阳：直视太阳，光晕一胀一缩
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "85% 10%" }, { scale: 1.16, transformOrigin: "85% 10%" });
+            tl.fromTo(s.querySelector(".sun"), { scale: 0.85, opacity: 0.7 }, { scale: 1.15, opacity: 1, duration: 0.75, ease: "sine.inOut", yoyo: true, repeat: 3 }, t0 - 0.3);
+          },
+        },
+        {
+          id: "s17", t: [80.6, 82.8], lines: [14], lyr: { style: "h" },
+          html: () => bg(G + "G17.png") + VIG,
+          anim(s, t0, t1) {
+            // 只想为你撑伞：从背后看，他把伞斜到她那边，自己的肩膀晒在太阳下（G17）
+            kenBurns(s, t0, t1, { scale: 1.1, transformOrigin: "45% 30%" }, { scale: 1.0, transformOrigin: "45% 30%" });
+            particles(s, "mote", 10, t0, t1, 171);
+          },
+        },
+        {
+          id: "s18", t: [82.8, 84.6], lines: [15], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "chibi_duo_sparkler.webp", 2500, [0, 650, 2500, 1406], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 你靠在我肩膀：第一次两人同框，Q 版
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "40% 40%" }, { scale: 1.0, transformOrigin: "40% 40%" });
+            particles(s, "mote", 14, t0, t1, 181);
+          },
+        },
+        {
+          id: "s19", t: [84.6, 86.7], lines: [16], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(P + "c_peace.webp", 1472, [70, 10, 1400, 788], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 深呼吸怕遗忘：夜空下闭着眼的她，慢慢推近
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "63% 22%" }, { scale: 1.12, transformOrigin: "63% 22%" });
+            particles(s, "mote", 12, t0, t1, 191);
+          },
+        },
+        {
+          id: "s20", t: [86.7, 88.7], lines: [17], lyr: { style: "h" },
+          html: () => bg(G + "G08.png") + `<div class="layer rips"><div class="rip r0" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div><div class="rip r1" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div><div class="rip r2" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div></div>` + VIG,
+          anim(s, t0, t1) {
+            // 因为捞鱼的蠢游戏：不再叠贴图金鱼，只推向纸网，水面荡开一圈圈涟漪
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "70% 55%" }, { scale: 1.18, transformOrigin: "70% 55%" });
+            s.querySelectorAll(".rips .rip").forEach((r, i) => {
+              tl.fromTo(r, { scale: 0.2, opacity: 0.9 }, { scale: 2.4, opacity: 0, duration: 1.6, ease: "power1.out" }, t0 + 0.2 + i * 0.45);
+            });
+            particles(s, "glint", 10, t0, t1, 201);
+          },
+        },
+        {
+          id: "s21", t: [88.7, 92.3], lines: [18, 19], lyr: { style: "h" },
+          html: () =>
+            bg(G + "G08.png", "blur(14px) brightness(.75)") +
+            [
+              ["emo_aether_2", 300, 230],
+              ["emo_yoi_happy", 1380, 170],
+              ["emo_aether_surprised", 520, 520],
+              ["emo_yoi_cheer", 1160, 500],
+            ].map(([f, x, y], i) => `<div class="chat c${i}" style="left:${x}px;top:${y}px"><img src="${O + f}.webp"></div>`).join("") + VIG,
+          anim(s, t0, t1) {
+            // 我们开始交谈 / 多希望话题不断：你一句我一句地冒出来
+            kenBurns(s, t0, t1, { scale: 1.05 }, { scale: 1.0 });
+            [88.8, 89.6, 90.7, 91.4].forEach((t, i) => {
+              const c = s.querySelector(".c" + i);
+              tl.from(c, { scale: 0, rotation: i % 2 ? 18 : -18, duration: 0.45, ease: "back.out(2.2)" }, t);
+              tl.to(c, { y: -10, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((t1 - t - 0.5) / 0.5)) }, t + 0.45);
+            });
+          },
+        },
+        {
+          id: "s22", t: [92.3, 94.4], lines: [20], lyr: { style: "h" },
+          html: () =>
+            `<div class="cam">${photo(O + "chibi_trio_fireworks.webp", 2560, [160, 1010, 2240, 1260], 1920, 1080)}</div>` +
+            `<div class="spr lamps2" style="left:420px;top:-215px;width:1080px"><img src="${G}cut/P01.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 园游会永不打烊：三人仰头看烟火，灯笼串在晃
+            kenBurns(s, t0, t1, { scale: 1.06, transformOrigin: "50% 70%" }, { scale: 1.0, transformOrigin: "50% 70%" });
+            tl.fromTo(s.querySelector(".lamps2"), { rotation: -1.5, transformOrigin: "50% 0%" }, { rotation: 1.5, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 2 }, t0 - 0.3);
+          },
+        },
+        {
+          id: "s23", t: [94.4, 96.5], lines: [21], lyr: { style: "h" },
+          html: () => bg(G + "G19.png") + VIG,
+          anim(s, t0, t1) {
+            // 气球在我手上：我攥着气球绳，她的手伸过来一起握住（G19）
+            kenBurns(s, t0, t1, { scale: 1.1, transformOrigin: "30% 60%" }, { scale: 1.0, transformOrigin: "30% 60%" });
+          },
+        },
+        {
+          id: "s24", t: [96.5, 98.3], lines: [22], lyr: { style: "h" },
+          html: () => `<div class="cam"><img src="${O}letter23_night_street_wide.webp" style="position:absolute;left:0;top:0;height:1080px;width:auto"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我牵着你瞎逛：Q 版一行人沿着夜街横移
+            tl.fromTo(s.querySelector(".cam"), { x: 0 }, { x: -580, duration: t1 - t0 + 1.2, ease: "none" }, t0 - 0.6);
+          },
+        },
+        {
+          id: "s25", t: [98.3, 100.3], lines: [23], lyr: { style: "h" },
+          html: () => bg(P + "c_smile2.webp") + VIG,
+          anim(s, t0, t1) {
+            // 有话想对你讲：她抬眼看过来，镜头往前凑
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "42% 32%" }, { scale: 1.18, transformOrigin: "42% 32%" });
+          },
+        },
+        {
+          id: "s26", t: [100.3, 102.3], lines: [24], lyr: { style: "h" },
+          html: () => bg(G + "G06.png", "blur(10px) brightness(.85)") + `<div class="sticker peek" style="left:1080px;top:180px;width:620px"><img src="${O}emo_yoi_peek.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 你眼睛却装忙：从画面边上偷偷探头
+            const k = s.querySelector(".peek");
+            tl.fromTo(k, { x: 720, rotation: 12 }, { x: 0, rotation: 0, duration: 0.6, ease: "power3.out" }, t0 + 0.1);
+            tl.to(k, { x: 120, duration: 0.25, ease: "power2.in", yoyo: true, repeat: 1 }, t0 + 1.0);
+          },
+        },
+        {
+          id: "s27", t: [102.3, 104.7], lines: [25], lyr: { style: "h" },
+          html: () => bg(G + "G11.png") + VIG,
+          anim(s, t0, t1) {
+            // 鸡蛋糕跟你嘴角果酱：推向果酱
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "78% 55%" }, { scale: 1.25, transformOrigin: "78% 55%" });
+            particles(s, "mote", 16, t0, t1, 271);
+          },
+        },
+        {
+          id: "s28", t: [104.7, 106.3], lines: [26], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "yoi_bday26_candyapple.webp", 2560, [300, 300, 2260, 1271], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 我都想要尝：拿着苹果糖的她
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "61% 21%" }, { scale: 1.0, transformOrigin: "61% 21%" });
+          },
+        },
+        {
+          id: "s29", t: [106.3, 111.6], lines: [27, 28], lyr: { style: "h" },
+          html: () =>
+            `<div class="cam"><img class="full" src="${G}G12.png">` +
+            `<div class="screen" style="left:908px;top:196px;width:552px;height:384px">` +
+            ["pv/c_laugh.webp", "official/chibi_duo_sparkler.webp", "pv/c_peace.webp", "official/letter22_fireworks_wide.webp"].map((f, i) => `<img class="f${i}" src="${A + f}">`).join("") +
+            `</div></div>` + VIG,
+          anim(s, t0, t1) {
+            // 园游会影片在播放：银幕上放着这一路的片段；这个世界约好一起逛
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "61% 30%" }, { scale: 1.32, transformOrigin: "61% 30%" });
+            const frames = s.querySelectorAll(".screen img");
+            [106.3, 107.6, 108.9, 110.2].forEach((t, i) => {
+              if (i > 0) tl.fromTo(frames[i], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, t);
+            });
+            // 放映机的光有一点闪
+            tl.fromTo(s.querySelector(".screen"), { opacity: 0.92 }, { opacity: 1, duration: 0.09, ease: "none", yoyo: true, repeat: 49 }, t0);
+          },
+        },
+        {
+          id: "s30", t: [111.6, 116.6],
+          html: () => bg(G + "G01.png") + `<div class="warm"></div><div class="night nf"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 间奏：黄昏的街慢慢入夜，第一批孔明灯升起来
+            kenBurns(s, t0, t1, { scale: 1.05, yPercent: 2 }, { scale: 1.18, yPercent: -3 });
+            tl.fromTo(s.querySelector(".nf"), { opacity: 0 }, { opacity: 0.85, duration: 4.6, ease: "sine.inOut" }, t0 - 0.2);
+            particles(s, "lantern", 10, t0 + 1.5, t1, 301);
+          },
+        },
+        {
+          id: "s31", t: [116.6, 121.0],
+          html: () => bg(G + "G16.png") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, yPercent: 0 }, { scale: 1.1, yPercent: -3 });
+            particles(s, "star", 50, t0, t1, 311);
+            particles(s, "lantern", 26, t0, t1, 312, { prefill: true });
+          },
+        },
+        {
+          id: "s32", t: [121.0, 127.0],
+          html: () => "",
+          anim(s, t0, t1) {
+            // 夜里的海边：她从海面上掠过，回头看过来（角色 PV 片段）
+            clipLayer("clip32", s, t0, t1);
+          },
+        },
+        {
+          id: "s33", t: [127.0, 131.1], lines: [29], lyr: { pos: [[1700, 90]] },
+          html: () => bg(G + "G13.png") + VIG,
+          anim(s, t0, t1) {
+            // 主歌二：同样的歌词，搬到夜里再走一遍
+            kenBurns(s, t0, t1, { scale: 1.02, transformOrigin: "50% 55%" }, { scale: 1.26, transformOrigin: "50% 55%" });
+            particles(s, "lantern", 12, t0, t1, 331, { prefill: true });
+          },
+        },
+        {
+          id: "s34", t: [131.1, 135.1], lines: [30], lyr: { pos: [[1700, 90]] },
+          html: () => bg(P + "c_smile.webp") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "42% 35%" }, { scale: 1.14, transformOrigin: "42% 35%" });
+            particles(s, "mote", 10, t0, t1, 341);
+          },
+        },
+        {
+          id: "s35", t: [135.1, 139.1], lines: [31], lyr: { pos: [[150, 90]] },
+          html: () => bg(G + "G02.png") + `<div class="night"></div><div class="lamp"></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "62% 40%" }, { scale: 1.2, transformOrigin: "62% 40%" });
+            particles(s, "firefly", 12, t0, t1, 351);
+          },
+        },
+        {
+          id: "s36", t: [139.1, 142.7], lines: [32], lyr: { pos: [[1690, 90]] },
+          html: () =>
+            `<div class="cam"><img class="full" src="${G}G03.png">` + TICKET_INK +
+            `<div class="night" style="opacity:.7"></div><div class="lamp"></div>` +
+            [0, 1, 2].map((i) => `<div class="sheep sh${i}" style="left:${560 + i * 230}px;top:560px">${sheepSVG()}</div>`).join("") + VIG,
+          anim(s, t0, t1) {
+            // 夜里睡不着，攥着入场券数羊
+            kenBurns(s, t0, t1, { scale: 1.3, xPercent: 3, yPercent: -8 }, { scale: 1.2, xPercent: 3, yPercent: -6 });
+            particles(s, "star", 30, t0, t1, 361);
+            [0, 1, 2].forEach((i) => {
+              const sh = s.querySelector(".sh" + i);
+              tl.fromTo(sh, { opacity: 0, y: 60, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, 139.5 + i * 0.9);
+              tl.to(sh, { y: -46, duration: 0.25, ease: "power1.out", yoyo: true, repeat: 3 }, 140.0 + i * 0.9);
+            });
+          },
+        },
+        {
+          id: "s37", t: [142.7, 147.0], lines: [33], lyr: { pos: [[1690, 90]] },
+          html: () => bg(G + "G04.png") + `<div class="night"></div><div class="lamp"></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, xPercent: 3 }, { scale: 1.02, xPercent: -2 });
+            particles(s, "firefly", 26, t0, t1, 371);
+            particles(s, "star", 30, t0, t1, 372);
+          },
+        },
+        {
+          id: "s38", t: [147.0, 150.8], lines: [34], lyr: { pos: [[1690, 110]] },
+          html: () =>
+            bg(G + "G14.png", "blur(14px) brightness(.8)") +
+            `<div class="polaroid pa" style="left:330px;top:170px">${photo(P + "c_night_look.webp", 1472, [760, 10, 640, 640], 560, 560)}<div class="cap">夏夜</div></div>` +
+            `<div class="polaroid pb" style="left:1000px;top:100px">${photo(P + "c_laugh.webp", 1472, [270, 10, 640, 640], 560, 560)}<div class="cap">宵宫</div></div>` + VIG,
+          anim(s, t0, t1) {
+            // 牢记你的气质跟脸庞：第一段的那张拍立得还在，又落下一张新的
+            kenBurns(s, t0, t1, { scale: 1.06 }, { scale: 1.0 });
+            tl.fromTo(s.querySelector(".pa"), { rotation: -7 }, { rotation: -5, duration: t1 - t0 + 1, ease: "none" }, t0 - 0.5);
+            const b = s.querySelector(".pb");
+            tl.fromTo(b, { y: -900, rotation: 18 }, { y: 0, rotation: 5, duration: 1.1, ease: "power3.out" }, t0 + 0.1);
+            tl.fromTo(b.querySelector(".photo"), { filter: "brightness(1.35) saturate(.55) sepia(.25)" }, { filter: "brightness(1) saturate(1) sepia(0)", duration: 1.1, ease: "power2.out" }, t0 + 0.6);
+          },
+        },
+        {
+          id: "s39", t: [150.8, 154.9], lines: [35], lyr: { pos: [[120, 90]] },
+          html: () => bg(G + "G14.png") + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, xPercent: 2 }, { scale: 1.02, xPercent: -1 });
+            particles(s, "glint", 18, t0, t1, 391);
+          },
+        },
+        {
+          id: "s40", t: [154.9, 158.3], lines: [36], lyr: { pos: [[1700, 90]] },
+          html: () => `<div class="cam">${photo(O + "chibi_yoi_letter.webp", 2164, [200, 450, 1800, 1012], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 像我的喜欢被你看穿：烟火窗前拿着仙女棒、笑得像早就知道了的她（Q 版）
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "58% 35%" }, { scale: 1.1, transformOrigin: "58% 35%" });
+            particles(s, "glint", 10, t0, t1, 401);
+          },
+        },
+        {
+          id: "s41", t: [158.3, 161.6], lines: [37], lyr: { pos: [[1700, 90]] },
+          html: () => `<div class="cam">${photo(O + "mementos_fireworks_wide.webp", 2560, [0, 0, 2400, 1350], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 摊位上一朵艳阳：夜里，烟花围着她开
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "28% 32%" }, { scale: 1.0, transformOrigin: "28% 32%" });
+          },
+        },
+        {
+          id: "s42", t: [161.6, 165.1], lines: [38], lyr: { pos: [[1690, 90]] },
+          html: () =>
+            bg(G + "G15.png", "blur(16px) brightness(.7)") +
+            `<div class="card duo" style="left:700px;top:80px;width:520px;height:925px"><img src="${O}mementos_duo_backview.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我悄悄出现你身旁：这次是两个人的背影，并肩看烟火
+            const c = s.querySelector(".duo");
+            tl.fromTo(c, { y: 120, rotation: -4, opacity: 0 }, { y: 0, rotation: 2, opacity: 1, duration: 1.1, ease: "power3.out" }, t0 - 0.2);
+            tl.to(c, { scale: 1.03, duration: t1 - t0, ease: "sine.inOut" }, t0 + 0.9);
+            particles(s, "mote", 14, t0, t1, 421);
+          },
+        },
+        {
+          id: "s43", t: [165.1, 168.3], lines: [39], lyr: { pos: [[150, 90]] },
+          html: () => bg(G + "G09.png", "blur(10px) brightness(.85)") + `<div class="sticker sp" style="left:880px;top:200px;width:620px"><img src="${O}emo_yoi_surprised.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 你慌乱的模样：又被抓到了
+            const k = s.querySelector(".sp");
+            tl.from(k, { scale: 0, rotation: -20, duration: 0.5, ease: "back.out(2.4)" }, t0 + 0.1);
+            tl.to(k, { rotation: 5, duration: 0.12, ease: "sine.inOut", yoyo: true, repeat: 9 }, t0 + 0.6);
+          },
+        },
+        {
+          id: "s44", t: [168.3, 172.6], lines: [40], lyr: { pos: [[1700, 110]] },
+          html: () => bg(P + "c_eyes_closed.webp") + `<div class="warm"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我微笑安静欣赏：回到最初那家店，她笑着闭上眼
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "40% 30%" }, { scale: 1.12, transformOrigin: "40% 30%" });
+            particles(s, "bokeh", 14, t0, t1, 441);
+          },
+        },
+        {
+          id: "s45", t: [172.6, 175.0], lines: [41], lyr: { style: "h" },
+          html: () => bg(G + "G16.png") + `<div class="glow moon" style="position:absolute;left:1360px;top:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,225,1) 10%,rgba(220,230,255,.45) 32%,rgba(220,230,255,0) 66%);mix-blend-mode:screen"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我顶着大太阳：夜里头顶的是月亮
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "85% 10%" }, { scale: 1.14, transformOrigin: "85% 10%" });
+            tl.fromTo(s.querySelector(".moon"), { scale: 0.9, opacity: 0.75 }, { scale: 1.1, opacity: 1, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 2 }, t0 - 0.3);
+            particles(s, "star", 40, t0, t1, 451);
+          },
+        },
+        {
+          id: "s46", t: [175.0, 177.2], lines: [42], lyr: { style: "h" },
+          html: () => bg(G + "G18.png") + VIG,
+          anim(s, t0, t1) {
+            // 只想为你撑伞（夜）：雨夜里他把伞斜到她那边，自己半边肩膀淋着（G18）
+            kenBurns(s, t0, t1, { scale: 1.1, transformOrigin: "45% 35%" }, { scale: 1.0, transformOrigin: "45% 35%" });
+          },
+        },
+        {
+          id: "s47", t: [177.2, 179.0], lines: [43], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "letter22_fireworks_wide.webp", 2500, [300, 0, 1920, 1080], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 你靠在我肩膀：烟花下的 Q 版同框
+            kenBurns(s, t0, t1, { scale: 1.1, transformOrigin: "40% 70%" }, { scale: 1.0, transformOrigin: "40% 70%" });
+          },
+        },
+        {
+          id: "s48", t: [179.0, 181.1], lines: [44], lyr: { style: "h" },
+          html: () => bg(G + "G14.png") + VIG,
+          anim(s, t0, t1) {
+            // 深呼吸怕遗忘：安静的一口气，鸟居和月亮
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "70% 30%" }, { scale: 1.1, transformOrigin: "70% 30%" });
+            particles(s, "lantern", 14, t0, t1, 481, { prefill: true });
+          },
+        },
+        {
+          id: "s49", t: [181.1, 183.1], lines: [45], lyr: { style: "h" },
+          html: () => bg(G + "G09.png") + `<div class="layer rips"><div class="rip r0" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div><div class="rip r1" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div><div class="rip r2" style="position:absolute;left:1590px;top:700px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div></div>` + VIG,
+          anim(s, t0, t1) {
+            // 因为捞鱼的蠢游戏：不再叠贴图金鱼，只推向纸网，水面荡开一圈圈涟漪
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "70% 55%" }, { scale: 1.18, transformOrigin: "70% 55%" });
+            s.querySelectorAll(".rips .rip").forEach((r, i) => {
+              tl.fromTo(r, { scale: 0.2, opacity: 0.9 }, { scale: 2.4, opacity: 0, duration: 1.6, ease: "power1.out" }, t0 + 0.2 + i * 0.45);
+            });
+            particles(s, "mote", 10, t0, t1, 491);
+          },
+        },
+        {
+          id: "s50", t: [183.1, 186.8], lines: [46, 47], lyr: { style: "h" },
+          html: () =>
+            bg(G + "G09.png", "blur(14px) brightness(.75)") +
+            [
+              ["emo_yoi_smile", 300, 230],
+              ["emo_aether_1", 1380, 170],
+              ["emo_yoi_wink", 520, 520],
+              ["emo_yoi_tears", 1160, 500],
+            ].map(([f, x, y], i) => `<div class="chat c${i}" style="left:${x}px;top:${y}px"><img src="${O + f}.webp"></div>`).join("") + VIG,
+          anim(s, t0, t1) {
+            // 夜里的聊天：她还在说，"我"已经困了
+            kenBurns(s, t0, t1, { scale: 1.05 }, { scale: 1.0 });
+            [183.2, 184.0, 185.1, 185.8].forEach((t, i) => {
+              const c = s.querySelector(".c" + i);
+              tl.from(c, { scale: 0, rotation: i % 2 ? 18 : -18, duration: 0.45, ease: "back.out(2.2)" }, t);
+              tl.to(c, { y: -10, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((t1 - t - 0.5) / 0.5)) }, t + 0.45);
+            });
+          },
+        },
+        {
+          id: "s51", t: [186.8, 188.9], lines: [48], lyr: { style: "h" },
+          html: () => bg(O + "quest_fireworks.webp") + `<div class="spr lamps3" style="left:420px;top:-215px;width:1080px"><img src="${G}cut/P01.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 园游会永不打烊：满天烟火
+            kenBurns(s, t0, t1, { scale: 1.0 }, { scale: 1.1 });
+            tl.fromTo(s.querySelector(".lamps3"), { rotation: -1.5, transformOrigin: "50% 0%" }, { rotation: 1.5, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 2 }, t0 - 0.3);
+          },
+        },
+        {
+          id: "s52", t: [188.9, 190.9], lines: [49], lyr: { style: "h" },
+          html: () => bg(G + "G20.png") + VIG,
+          anim(s, t0, t1) {
+            // 气球在我手上：我攥着气球绳，她的手伸过来一起握住（G20）
+            kenBurns(s, t0, t1, { scale: 1.1, transformOrigin: "30% 60%" }, { scale: 1.0, transformOrigin: "30% 60%" });
+          },
+        },
+        {
+          id: "s53", t: [190.9, 192.8], lines: [50], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "chibi_yoi_kids.webp", 2560, [0, 480, 2560, 1440], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 我牵着你瞎逛：她领着一群孩子在街上走
+            tl.fromTo(s.querySelector(".cam"), { x: 60, scale: 1.08 }, { x: -60, scale: 1.08, duration: t1 - t0 + 1.2, ease: "none" }, t0 - 0.6);
+          },
+        },
+        {
+          id: "s54", t: [192.8, 194.8], lines: [51], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "yoi_bday22_fireworks.webp", 2560, [200, 420, 1700, 956], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 有话想对你讲：烟火里她回过头
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "62% 30%" }, { scale: 1.14, transformOrigin: "62% 30%" });
+          },
+        },
+        {
+          id: "s55", t: [194.8, 196.7], lines: [52], lyr: { style: "h" },
+          html: () => `<div class="cam">${photo(O + "chibi_yoi_reading.webp", 2560, [0, 380, 2560, 1440], 1920, 1080)}</div>` + VIG,
+          anim(s, t0, t1) {
+            // 你眼睛却装忙：假装在看书，偷偷眨眼
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "42% 40%" }, { scale: 1.0, transformOrigin: "42% 40%" });
+          },
+        },
+        {
+          id: "s56", t: [196.7, 199.1], lines: [53], lyr: { style: "h" },
+          html: () => bg(G + "G11.png") + `<div class="night"></div><div class="lamp"></div>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.25, transformOrigin: "78% 55%" }, { scale: 1.05, transformOrigin: "78% 55%" });
+            particles(s, "mote", 14, t0, t1, 561);
+          },
+        },
+        {
+          id: "s57", t: [199.1, 200.7], lines: [54], lyr: { style: "h" },
+          html: () => bg(G + "G11.png", "blur(16px) brightness(.55)") + `<div class="spr apple" style="left:690px;top:90px;width:560px"><img src="${G}cut/P05.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 我都想要尝：苹果糖和棉花糖转着弹出来
+            tl.fromTo(s.querySelector(".apple"), { scale: 0.3, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, t0 - 0.1);
+            tl.to(s.querySelector(".apple"), { rotation: 6, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, t0 + 0.6);
+          },
+        },
+        {
+          id: "s58", t: [200.7, 207.2], lines: [55, 56], lyr: { style: "h" },
+          html: () =>
+            `<div class="cam"><img class="full" src="${G}G12.png"><div class="night" style="opacity:.55"></div>` +
+            `<div class="screen" style="left:908px;top:196px;width:552px;height:384px">` +
+            ["pv/c_night_look.webp", "official/mementos_duo_backview.webp", "pv/c_fireworks_wide.webp", "official/chibi_duo_sparkler.webp"].map((f) => `<img src="${A + f}">`).join("") +
+            `</div></div>` + VIG,
+          anim(s, t0, t1) {
+            // 夜场电影：银幕上放的是夜里的片段；这个世界约好一起逛
+            kenBurns(s, t0, t1, { scale: 1.0, transformOrigin: "61% 30%" }, { scale: 1.32, transformOrigin: "61% 30%" });
+            const frames = s.querySelectorAll(".screen img");
+            [200.7, 202.2, 203.7, 205.2].forEach((t, i) => {
+              if (i > 0) tl.fromTo(frames[i], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, t);
+            });
+            tl.fromTo(s.querySelector(".screen"), { opacity: 0.92 }, { opacity: 1, duration: 0.09, ease: "none", yoyo: true, repeat: 59 }, t0);
+          },
+        },
+        {
+          id: "s60", t: [207.2, 215.5],
+          html: () => bg(G + "G15.png") + `<canvas class="fw"></canvas>` + VIG,
+          anim(s, t0, t1) {
+            // 尾奏：海上的烟火大会开始
+            kenBurns(s, t0, t1, { scale: 1.12, yPercent: 3 }, { scale: 1.0, yPercent: 0 });
+            fireworks(s.querySelector("canvas"), t0 + 0.4, t1 + 0.8, 601, [200, 100, 1520, 360]);
+          },
+        },
+        {
+          id: "s62", t: [215.5, 222.4],
+          html: () => "",
+          anim(s, t0, t1) {
+            // 她站在海边，烟花在身后一朵朵开（角色 PV 片段，放慢）
+            clipLayer("clip62", s, t0, t1);
+          },
+        },
+        {
+          id: "s63", t: [222.4, 230.0],
+          html: () => `<div class="cam">${photo(O + "yoi_bday22_fireworks.webp", 2560, [0, 250, 1900, 1069], 1920, 1080)}</div>` + `<canvas class="fw"></canvas>` + VIG,
+          anim(s, t0, t1) {
+            kenBurns(s, t0, t1, { scale: 1.12, transformOrigin: "62% 15%" }, { scale: 1.0, transformOrigin: "62% 15%" });
+            fireworks(s.querySelector("canvas"), t0, t1 + 0.8, 631, [100, 60, 900, 260]);
+          },
+        },
+        {
+          id: "s64", t: [230.0, 238.5],
+          html: () =>
+            bg(G + "G15.png", "blur(18px) brightness(.5)") + `<canvas class="fw"></canvas>` +
+            `<div class="card duo" style="left:700px;top:80px;width:520px;height:925px"><img src="${O}mementos_duo_backview.webp"></div>` + VIG,
+          anim(s, t0, t1) {
+            // 两个人并肩，烟花开满整个夜空
+            particles(s, "star", 50, t0, t1, 641);
+            fireworks(s.querySelector("canvas"), t0 - 0.4, t1 + 0.8, 642, [80, 80, 1760, 520]);
+            const c = s.querySelector(".duo");
+            tl.fromTo(c, { y: 140, rotation: 3, opacity: 0 }, { y: 0, rotation: -2, opacity: 1, duration: 1.4, ease: "power3.out" }, t0 - 0.2);
+            tl.to(c, { scale: 1.04, duration: t1 - t0, ease: "sine.inOut" }, t0 + 1.2);
+          },
+        },
+        {
+          id: "s65", t: [238.5, 253.05],
+          html: () =>
+            bg(G + "G16.png", "blur(10px) brightness(.75)") +
+            `<div class="polaroid fin" style="left:520px;top:70px;padding:30px 30px 0;z-index:5">${photo(O + "chibi_duo_sparkler.webp", 2500, [0, 560, 2500, 1600], 820, 525)}<div class="cap" style="height:150px;gap:34px">园游会<div class="seal" style="position:relative;width:84px;height:84px;font-size:32px">夏日<br>祭</div></div></div>` +
+            `<div class="credit fin1" style="left:0;right:0;top:960px;text-align:center;font-size:28px">《园游会》　词 方文山 · 曲 周杰伦</div>` + VIG,
+          anim(s, t0, t1) {
+            // 结尾：这一晚装进一张拍立得
+            kenBurns(s, t0, t1, { scale: 1.08 }, { scale: 1.0 });
+            particles(s, "lantern", 18, t0, t1, 651, { prefill: true });
+            const p = s.querySelector(".fin");
+            tl.fromTo(p, { y: 900, rotation: 12 }, { y: 0, rotation: -3, duration: 2.0, ease: "power3.out" }, t0 + 0.2);
+            tl.fromTo(p.querySelector(".photo"), { filter: "brightness(1.35) saturate(.55) sepia(.25)" }, { filter: "brightness(1) saturate(1) sepia(0)", duration: 1.6, ease: "power2.out" }, t0 + 1.4);
+            tl.from(p.querySelector(".cap"), { opacity: 0, y: 20, duration: 1.2, ease: "sine.out" }, t0 + 3.0);
+            tl.from(p.querySelector(".seal"), { scale: 2.4, opacity: 0, duration: 0.5, ease: "power4.in" }, t0 + 4.4);
+            tl.from(s.querySelector(".fin1"), { opacity: 0, duration: 2, ease: "sine.inOut" }, t0 + 6);
+            tl.to(p, { scale: 1.03, duration: 9, ease: "sine.inOut" }, t0 + 3);
+          },
+        },
+      ];
+
+      // ---------- 组装场景与转场 ----------
+      SCENES.forEach((sc, i) => {
+        const s = document.createElement("div");
+        s.className = "scene";
+        s.id = sc.id;
+        s.style.zIndex = 10 + i;
+        s.innerHTML = sc.html();
+        stage.appendChild(s);
+        const [t0, t1] = sc.t;
+        if (i === 0) {
+          tl.set(s, { opacity: 1, visibility: "visible" }, 0);
+        } else {
+          // 模糊交叉溶解：新场景盖在旧场景上淡入
+          tl.set(s, { visibility: "visible" }, t0 - 0.6);
+          tl.fromTo(s, { opacity: 0, filter: "blur(14px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.inOut" }, t0 - 0.5);
+          tl.set(s, { filter: "none" }, t0 + 0.45);
+        }
+        if (i < SCENES.length - 1) tl.set(s, { visibility: "hidden" }, SCENES[i + 1].t[0] + 0.6);
+        sc.anim(s, t0, t1);
+      });
+
+      // 漏光：在段落交界处扫过
+      const leak = document.getElementById("leak");
+      [16.2, 32.4, 63.3, 77.3, 126.7, 172.3, 206.9].forEach((t) => {
+        tl.fromTo(leak, { opacity: 0, x: -300 }, { opacity: 1, x: 300, duration: 0.6, ease: "power1.in" }, t);
+        tl.to(leak, { opacity: 0, x: 700, duration: 0.9, ease: "power1.out" }, t + 0.6);
+      });
+      // 全片结尾淡出到黑
+      tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 4, ease: "power1.in" }, TOTAL - 4.2);
+
+      // ---------- 歌词 ----------
+      const KEEP = { v: 1, plaque: 1, h: 1 };
+      SCENES.filter((sc) => sc.lines).forEach((sc) => {
+        const style = sc.lyr.style || "v";
+        const sceneEnd = sc.t[1];
+        sc.lines.forEach((n, k) => {
+          const [start, end, text] = window.LYRICS[n - 1];
+          const nextN = sc.lines[k + KEEP[style]];
+          const kill = Math.min(nextN ? window.LYRICS[nextN - 1][0] - 0.15 : sceneEnd - 0.1, sceneEnd - 0.1);
+          let node, enter;
+          if (style === "v") {
+            const [x, y] = sc.lyr.pos[k % sc.lyr.pos.length];
+            const fs = Math.min(62, Math.floor((1040 - y - 52) / ([...text].length * 1.16)));
+            node = el(`<div class="lyr lyr-v" style="left:${x}px;top:${y}px;font-size:${fs}px">${chars(text)}</div>`);
+            const parts = node.querySelectorAll(".ch");
+            enter = () => {
+              tl.from(node, { borderRightColor: "rgba(243,169,83,0)", duration: 0.6, ease: "sine.out" }, start - 0.3);
+              tl.from(parts, { opacity: 0, y: -22, filter: "blur(6px)", duration: 0.5, ease: "power2.out", stagger: Math.min(0.1, ((end - start) * 0.5) / parts.length) }, start - 0.05);
+            };
+          } else if (style === "h") {
+            node = el(`<div class="lyr lyr-h">${chars(text)}</div>`);
+            const parts = node.querySelectorAll(".ch");
+            enter = () => tl.from(parts, { opacity: 0, scale: 0.4, y: 26, duration: 0.32, ease: "back.out(2.2)", stagger: Math.min(0.06, ((end - start) * 0.35) / parts.length) }, start - 0.08);
+          } else {
+            node = el(`<div class="lyr lyr-plaque" style="top:${sc.lyr.top}px">${chars(text)}</div>`);
+            const parts = node.querySelectorAll(".ch");
+            enter = () => {
+              tl.from(node, { rotation: -10, y: -320, duration: 0.7, ease: "back.out(1.3)" }, start - 0.35);
+              tl.from(parts, { opacity: 0, duration: 0.3, ease: "sine.out", stagger: Math.min(0.08, ((end - start) * 0.4) / parts.length) }, start);
+              tl.to(node, { rotation: 1.6, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((kill - start - 0.8) / 1.1)) }, start + 0.4);
+            };
+          }
+          lyricLayer.appendChild(node);
+          tl.set(node, { visibility: "visible" }, start - 0.5);
+          enter();
+          // 每句必须在 kill 时刻彻底消失
+          tl.to(node, { opacity: 0, duration: 0.35, ease: "power2.in" }, kill - 0.35);
+          tl.set(node, { opacity: 0, visibility: "hidden" }, kill);
+        });
+      });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

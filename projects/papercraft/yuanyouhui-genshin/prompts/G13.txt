@@ -1,0 +1,5 @@
+Anime background art in the style of Genshin Impact's Inazuma region, painterly cel-shaded illustration, soft volumetric light, rich atmospheric color, Japanese summer festival (natsu matsuri) atmosphere, high detail, cinematic composition, no foreground or midground people or characters; only faint distant crowd silhouettes are allowed, no text, no letters, no logos, no watermark.
+
+Use G01 as the visual reference: preserve the exact camera position, street layout, stalls, trees, and framing; change only the time of day and festival lighting. The same festival street from G01 at deep blue night, all paper lanterns glowing warm orange, sky lanterns rising into a starry indigo sky, crowd only as faint distant silhouettes.
+
+Landscape 16:9 composition. Target resolution 2048 x 1152 pixels or higher at the same aspect ratio. No pixel art.

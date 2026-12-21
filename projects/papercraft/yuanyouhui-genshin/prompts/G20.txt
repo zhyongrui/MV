@@ -1,0 +1,5 @@
+Anime illustration in the style of Genshin Impact's Inazuma region, painterly cel-shaded, soft volumetric light, rich atmospheric color, Japanese summer festival (natsu matsuri) atmosphere, high detail, cinematic composition. Only hands, arms, legs and feet may appear; no faces, no heads, no full characters, no text, no letters, no logos, no watermark.
+
+Same composition as G19 at night: a boy's right forearm in a dark sleeve with gold trim, black fingerless glove holds the balloon strings in the foreground, a girl's hand with a white bandage wrap on the wrist, a black fingerless glove and a red rope bracelet reaches in from the left and grips the same strings. The balloons glow softly in warm lantern light, a blurred night festival street with paper lanterns and distant fireworks behind. No faces.
+
+Landscape 16:9 composition. Target resolution 2048 x 1152 pixels or higher at the same aspect ratio. No pixel art.

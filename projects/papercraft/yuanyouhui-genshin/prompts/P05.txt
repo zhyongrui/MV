@@ -1,0 +1,5 @@
+An isolated prop illustration matching Genshin Impact's Inazuma region, painterly cel-shaded anime illustration, rich atmospheric color, Japanese summer festival (natsu matsuri) aesthetic, high detail, no people, no characters, no text, no letters, no logos, no watermark.
+
+A candy apple and a pink cotton candy on sticks, crossed, isolated on a pure flat #00FF00 green background.
+
+Square 1:1 composition, target resolution 1024 x 1024 pixels or higher. The entire background must be a perfectly uniform, solid chroma-key green (#00FF00), with no texture, no gradient, no scenery, no ground plane, no cast shadows, and no green light spill on the objects. Keep the complete objects and their strings or sticks inside the image with clear margins; do not crop them. No pixel art.
