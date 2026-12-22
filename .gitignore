@@ -65,3 +65,16 @@ projects/*/cover/*_4K.png
 # 稻香：用户提供的原始音频随项目同步，由 Git LFS 管理
 !projects/daoxiang/audio/**/*.mp3
 
+# 所有项目：歌曲音频和参考视频随项目同步，由 Git LFS 管理
+!projects/**/audio/**/*.mp3
+!projects/**/audio/**/*.wav
+!projects/**/audio/**/*.flac
+!projects/**/audio/**/*.m4a
+!projects/**/audio/**/*.aac
+!projects/**/reference/**/*.mp4
+!projects/**/reference/**/*.mov
+
+# 泪海：足球素材不进版本库；歌曲音频仍按上面的规则同步
+projects/leihai/reference/**/*.mp4
+projects/leihai/reference/**/*.mov
+
