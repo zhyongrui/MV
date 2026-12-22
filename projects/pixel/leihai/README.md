@@ -35,6 +35,7 @@
 | `pixel-treatment.md` | 像素版导演方案，包含故事、角色、视觉和制作路线 |
 | `pixel-storyboard.md` | 像素版 44 镜分镜与动作设计 |
 | `production-plan.md` | 像素 MV 十二步制作计划、产出和审片停点 |
+| `production-retro.md` | 上一版像素 MV 的封面、运动方向和角色骨架复盘 |
 | `agent-brief.md` | 交给制作 Agent 的任务书与创作边界 |
 | `tool-evaluation.md` | PopAct 对本项目的适配性评估 |
 | `pixel-mv/` | 像素动画工程、样图、角色设定和样片 |

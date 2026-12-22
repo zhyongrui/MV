@@ -3,7 +3,7 @@
 把一首歌和合适的二次元角色放在一起，讲一个能打动人的小故事。
 音乐决定节奏和情绪，歌词落进画面里，角色和场景负责把感情演出来。
 
-每个项目按画风放在 `projects/<style>/` 下，共用的脚本放在 `tools/`。
+每个项目按画风放在 `projects/<style>/` 下，共用的脚本放在 `tools/`。当前已经建立 `pixel`、`papercraft`、`storybook` 和 `ink-wash` 四种风格目录；未定路线的项目仍放在 `unassigned`。
 做法、踩过的坑和每段交付前的自查清单见 [docs/制作经验.md](docs/制作经验.md)，每个项目做完都回来更新。
 新片策划与提示词见 [MV 创作手册](docs/mv-creation/README.md)：含六步流程、截图提示词卡片和可复制的项目模板。
 代码动画 MV 的 skill 已收录在 [skills/music-mv/SKILL.md](skills/music-mv/SKILL.md)，来源为 [Win-Hao/music-mv](https://github.com/Win-Hao/music-mv)，版本与使用方式见 [来源说明](skills/music-mv/UPSTREAM.md)。
@@ -19,6 +19,9 @@
 | [projects/pixel/faruxue-genshin](projects/pixel/faruxue-genshin/) | 周杰伦《发如雪》像素动画 MV（原创角色，代码绘制） | 外壳与画风样图待确认，待分镜 |
 | [projects/unassigned/daoxiang](projects/unassigned/daoxiang/) | 周杰伦《稻香》（角色与制作路线待定） | 原始音频与 LRC 已整理，待校对和策划 |
 | [projects/pixel/leihai](projects/pixel/leihai/) | 许茹芸《泪海》× C 罗国家队旅程 | 参考片、分析与历史资料已整理，故事方案待讨论 |
+| [projects/storybook/yard-reference](projects/storybook/yard-reference/) | 绘本／毛毡公仔风格参考 | 《我想有个小院子》视频，供后续绘本叙事和暖色生活场景参考 |
+| [projects/ink-wash/qianli-mingyue-reference](projects/ink-wash/qianli-mingyue-reference/) | 中国水墨长卷风格参考 | 《八千里路明月照_水墨版》视频，供后续水墨山水和国风叙事参考 |
+| [projects/ink-wash/bengbengda-reference](projects/ink-wash/bengbengda-reference/) | 水墨绘本／国风奇趣动画参考 | 《蹦蹦哒》视频，供后续水墨绘本、动物拟人和古镇横向叙事参考 |
 
 ## 目录约定
 
