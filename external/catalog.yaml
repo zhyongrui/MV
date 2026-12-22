@@ -13,7 +13,7 @@ projects:
     skill_path: external/papercraft/skills/papercraft/SKILL.md
     license: MIT
     used_by:
-      - projects/yuanyouhui-genshin/papercraft-mv
+      - projects/yuanyouhui/styles/papercraft/papercraft-mv
     tags:
       - papercraft
       - pop-up
@@ -39,3 +39,37 @@ projects:
       - Copy the needed lib/ files and a template harness into the project that will ship the scene.
       - Keep project-specific scenes under projects/<project>/papercraft-mv/; do not edit this upstream checkout.
       - Update this record after a deliberate upstream pull so the commit stays auditable.
+  - id: paper-lyric-mv
+    name: YT-smart/paper-lyric-mv
+    local_path: external/paper-lyric-mv
+    source_url: https://github.com/YT-smart/paper-lyric-mv
+    branch: main
+    upstream_commit: b0434a96b0630d98d49d4d0aaaf387a3d78f8339
+    retrieved_at: 2026-12-22T12:52:59Z
+    skill_path: external/paper-lyric-mv/SKILL.md
+    license: unknown
+    used_by: []
+    tags:
+      - paper-lyric
+      - papercraft
+      - story-driven
+      - lyric-video
+      - animation
+      - music-video
+      - node-canvas
+    suitable_for:
+      - paper-cutout story lyric music videos with expressive Q-style characters
+      - code-drawn 2D music videos rendered frame by frame with ffmpeg
+      - reusable workflow ideas for lyric timing, character continuity, storyboards, and sample reviews
+    entrypoints:
+      skill: external/paper-lyric-mv/SKILL.md
+      engine_api: external/paper-lyric-mv/references/engine-api.md
+      storytelling: external/paper-lyric-mv/references/storytelling.md
+      style_guide: external/paper-lyric-mv/references/style-guide.md
+      initializer: external/paper-lyric-mv/scripts/init_project.js
+      example: external/paper-lyric-mv/examples/wojide/
+    integration:
+      - Use as a separate paper-lyric workflow; do not replace the existing music-mv skill or pixel renderer.
+      - Read SKILL.md and the referenced engine docs before copying any engine files into a song style variant.
+      - The repository has no root LICENSE file at this pinned commit; confirm reuse rights before redistributing engine code.
+      - Keep project-specific work under projects/<song>/styles/<style>/ and leave this upstream checkout clean.

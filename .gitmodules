@@ -1,3 +1,6 @@
 [submodule "external/papercraft"]
 	path = external/papercraft
 	url = https://github.com/xikhar/papercraft.git
+[submodule "external/paper-lyric-mv"]
+	path = external/paper-lyric-mv
+	url = https://github.com/YT-smart/paper-lyric-mv.git

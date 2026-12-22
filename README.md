@@ -3,7 +3,7 @@
 把一首歌和合适的二次元角色放在一起，讲一个能打动人的小故事。
 音乐决定节奏和情绪，歌词落进画面里，角色和场景负责把感情演出来。
 
-每个项目按画风放在 `projects/<style>/` 下，共用的脚本放在 `tools/`。当前已经建立 `pixel`、`papercraft`、`storybook` 和 `ink-wash` 四种风格目录；未定路线的项目仍放在 `unassigned`。
+项目按歌曲放在 `projects/<song>/` 下；同一首歌的不同画风放在该项目的 `styles/<style>/` 中，共用的脚本放在 `tools/`。风格目录现在主要保留独立的参考项目，歌曲项目不再按画风分散。
 做法、踩过的坑和每段交付前的自查清单见 [docs/制作经验.md](docs/制作经验.md)，每个项目做完都回来更新。
 新片策划与提示词见 [MV 创作手册](docs/mv-creation/README.md)：含六步流程、截图提示词卡片和可复制的项目模板。
 代码动画 MV 的 skill 已收录在 [skills/music-mv/SKILL.md](skills/music-mv/SKILL.md)，来源为 [Win-Hao/music-mv](https://github.com/Win-Hao/music-mv)，版本与使用方式见 [来源说明](skills/music-mv/UPSTREAM.md)。
@@ -15,27 +15,31 @@
 
 | 目录 | 内容 | 状态 |
 | --- | --- | --- |
-| [projects/papercraft/yuanyouhui-genshin](projects/papercraft/yuanyouhui-genshin/) | 周杰伦《园游会》× 原神（宵宫 × 空） | 第二版全曲完成，封面已出 |
-| [projects/pixel/faruxue-genshin](projects/pixel/faruxue-genshin/) | 周杰伦《发如雪》像素动画 MV（原创角色，代码绘制） | 外壳与画风样图待确认，待分镜 |
-| [projects/unassigned/daoxiang](projects/unassigned/daoxiang/) | 周杰伦《稻香》（角色与制作路线待定） | 原始音频与 LRC 已整理，待校对和策划 |
-| [projects/pixel/leihai](projects/pixel/leihai/) | 许茹芸《泪海》× C 罗国家队旅程 | 参考片、分析与历史资料已整理，故事方案待讨论 |
+| [projects/yuanyouhui](projects/yuanyouhui/) | 周杰伦《园游会》× 原神（宵宫 × 空） | 纸艺版本第二版全曲完成，封面已出 |
+| [projects/faruxue](projects/faruxue/) | 周杰伦《发如雪》像素动画 MV（原创角色，代码绘制） | 外壳与分镜已整理，待继续制作 |
+| [projects/daoxiang](projects/daoxiang/) | 周杰伦《稻香》（角色与制作路线待定） | 原始音频与 LRC 已整理，待校对和策划 |
+| [projects/qingtian](projects/qingtian/) | 周杰伦《晴天》（可发展多个画风） | 原始音频与 LRC 已整理，待校对和策划 |
+| [projects/leihai](projects/leihai/) | 许茹芸《泪海》× C 罗国家队旅程 | 参考片、分析与历史资料已整理，故事方案待讨论 |
 | [projects/storybook/yard-reference](projects/storybook/yard-reference/) | 绘本／毛毡公仔风格参考 | 《我想有个小院子》视频，供后续绘本叙事和暖色生活场景参考 |
 | [projects/ink-wash](projects/ink-wash/) | 中国水墨长卷和国风绘本风格参考 | 《八千里路明月照_水墨版》和《蹦蹦哒》两个参考项目 |
 | [projects/ink-wash/bengbengda-reference](projects/ink-wash/bengbengda-reference/) | 水墨绘本／国风奇趣动画参考 | 《蹦蹦哒》视频，供后续水墨绘本、动物拟人和古镇横向叙事参考 |
+| [projects/cinematic-3d/resilient-reference](projects/cinematic-3d/resilient-reference/) | 暗色电影感 3D 叙事参考 | 《常常觉得自己不够坚韧》视频，供后续雨夜城市、克制表演和引语字幕构图参考 |
 
 ## 目录约定
 
 ```
-projects/<style>/<项目名>/  先按画风分组（pixel、papercraft、unassigned；以后可继续加）
-  README.md                 这个项目是什么、现在进行到哪、素材从哪来
-  storyboard.md             分镜
-  audio/                    歌曲与歌词时间轴（lrc / srt / csv + 校对说明）
-  sources/                  原始素材包、下载的原图，以及 sources.json 来源记录
-  reference/                参考视频等（不进版本库）
-  mv/                       HyperFrames 或代码动画工程
-    assets/                 工程实际用到的素材副本（缩到合适尺寸）
-    assets/gen/             AI 生成的素材
-    renders/                渲染输出（不进版本库）
+projects/<song>/            一首歌一个项目，共享素材只存一份
+  README.md                 歌曲概况、来源和整体进度
+  audio/                    原曲与歌词时间轴（lrc / srt / csv + 校对说明）
+  sources/                  共用的原始素材与来源记录
+  reference/                共用的参考视频等（不进版本库）
+  styles/<style>/           一个画风一个变体
+    README.md               该画风的设定与进度
+    storyboard.md           该画风的分镜
+    mv/                     该画风的 HyperFrames 或代码动画工程
+      assets/               工程实际用到的素材副本
+      assets/gen/           AI 生成的素材
+      renders/              渲染输出（不进版本库）
 tools/                      跨项目通用脚本
 docs/                       制作经验与踩坑记录
 ```
@@ -45,9 +49,9 @@ docs/                       制作经验与踩坑记录
 见 [.gitignore](.gitignore)，主要是：
 
 - 所有 mp4、mov 和 zip，包括渲染出的成片和参考视频。成片随时可以重新渲染。
-- `sources/` 和 `audio/` 下的原图和原始音频。工程实际用的副本在 `mv/assets/` 里，按项目的公开范围决定是否提交。
+- `sources/` 和 `audio/` 下的原图和原始音频。工程实际用的副本在各风格的 `styles/<style>/mv/assets/` 里，按项目的公开范围决定是否提交。
 
-所以克隆下来后，每个项目的 `mv/` 都能直接预览和渲染，只是看不到原始素材包和参考视频。
+所以克隆下来后，每个风格变体的 `styles/<style>/mv/` 都能直接预览和渲染，只是看不到原始素材包和参考视频。
 
 《发如雪》项目例外：原始音频、下载图片、完整参考视频和浏览页缩略图也通过 Git LFS 同步，便于协作时继续筛选素材。
 《稻香》项目的原始音频也通过 Git LFS 同步；LRC 作为文本文件正常提交。
@@ -67,16 +71,17 @@ docs/                       制作经验与踩坑记录
 ## 新开一个项目
 
 ```bash
-mkdir -p projects/<style>/<项目名>/{audio,sources,reference}
-cd projects/<style>/<项目名> && npx --yes hyperframes init mv --non-interactive
+mkdir -p projects/<song>/{audio,sources,reference,styles}
+mkdir -p projects/<song>/styles/<style>
+cd projects/<song>/styles/<style> && npx --yes hyperframes init mv --non-interactive
 ```
 
-然后把歌词时间轴放进 `audio/`，用 `tools/lyrics_to_js.py` 生成 `mv/lyrics.js`，再在项目 README 里写清楚主题和素材来源。
+然后把歌曲与歌词放进歌曲根目录的 `audio/`，在对应风格目录生成工程；用 `tools/lyrics_to_js.py` 生成该风格工程的 `mv/lyrics.js`，不要为每个风格复制一份原始音频。
 
 ## 预览与渲染（以某个项目为例）
 
 ```bash
-cd projects/papercraft/yuanyouhui-genshin/mv
+cd projects/yuanyouhui/styles/papercraft/mv
 npx --yes hyperframes@0.9.7 check
 npx --yes hyperframes@0.9.7 render --output renders/out.mp4
 ```

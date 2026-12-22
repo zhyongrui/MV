@@ -1,0 +1,1082 @@
+<!doctype html>
+<!--
+  《发如雪》整片页面 · 像素「古风双人模式」。现在是草图阶段：每个镜头只画最能说明问题的那一瞬（storyboard.md 的镜头表），
+  确认后再补动作、转场、逐字歌词。
+  画法沿用 styles/pixel.html：320×180 小画布逐格画调色板序号，×6 放大；角色精灵在 character.js（设定页调色板，画完换成本页序号）。
+  季节、回忆用“换调色板”：同一套序号，按镜头换一张 RGB 表（雪→落叶、雪→草地、夜蓝→暖夜），颜色数始终受控。
+  出草图：node ../../../../skills/music-mv/scripts/render_frames.mjs --page mv/index.html --times <每镜一个时刻> --out sketches
+-->
+<html lang="zh-CN"><head><meta charset="UTF-8" />
+<script src="kit.js"></script>
+<script src="song.js"></script>
+<script src="lyrics.js"></script>
+<script src="character.js"></script>
+<style>html, body { margin: 0; overflow: hidden; background: #000; }</style>
+</head><body><script>
+(() => {
+'use strict';
+const QS = new URLSearchParams(location.search), COVER = QS.has('cover'), FMT43 = QS.get('fmt') === '43';
+const W = COVER && FMT43 ? 1440 : 1920, H = 1080, FPS = 30;                // 封面：?cover&fmt=43 出 4:3（裁中间 240×180），?cover 出 16:9
+const CROPX = COVER && FMT43 ? 70 : 0, VW = COVER && FMT43 ? 240 : 320;
+const DURATION = (window.SONG && SONG.duration) || 299;
+const { clamp } = MV;
+const LW = 320, LH = 180, NPX = LW * LH;
+const FONT_URL = 'https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-proportional-sc@5.3.0/files/fusion-pixel-12px-proportional-sc-latin-400-normal.woff2';
+
+// ───────── 调色板 ─────────
+const PAL = [
+  '#0e1120', '#121830', '#19223f', '#222d52', '#2e3b66', '#3f4e7e', '#34416c', '#283257',   // 0 墨 · 1-5 夜空 · 6 远山 · 7 近山
+  '#7f8db6', '#b4c0de', '#e8eef9',                                                         // 8-10 雪
+  '#353646', '#55576a', '#7a7c90',                                                         // 11-13 石
+  '#7c5a26', '#c49a52', '#f2d690',                                                         // 14-16 暖金（灯）
+  '#1d2340', '#2c355e', '#7d91aa', '#17161f', '#3a4062',                                   // 17-21
+  '#c23b30', '#f6ddca', '#dba995', '#f2efe8',                                              // 22 朱红 · 23-24 皮肤 · 25 白瓷
+  '#5d6274', '#9097a8', '#6b6f80',                                                         // 26-28 灰（2P）
+  '#e9dcc0', '#b59f78', '#3a2a1e',                                                         // 29-31 歌词框
+  '#eba3a0', '#2a2238', '#dcd7ce', '#a9a397', '#c9cfdb', '#d6e5da', '#3a2e3c',             // 32-38
+  '#1e3a36', '#2f5a50', '#8e2a24',                                                         // 39-40 松 · 41 朱红暗
+  '#3f5b5f', '#2a4044', '#5d7c7d', '#c2a878', '#8a7552', '#5e4f38', '#b9bccb',             // 42-48
+  '#6b4a2e', '#8f6a40', '#4a3322',                                                         // 49-51 木头（酒馆、木匣）
+];
+// 设定页调色板 → 本页序号（没有的颜色追加进来）
+const SHEET_TO_WORLD = SHEET_PAL.map((h) => { let i = PAL.indexOf(h); if (i < 0) { PAL.push(h); i = PAL.length - 1; } return i; });
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const BASE = PAL.map(hex);
+// 换调色板：同一套序号换颜色。只改环境色，角色的颜色不动
+const GRADES = {
+  night: {},
+  warmnight: { 1: '#1a1426', 2: '#241a33', 3: '#2f2140', 4: '#3d2a4d', 5: '#55395e', 6: '#3a2a4a', 7: '#2b2038', 8: '#6b5a72', 9: '#8a7a8c', 10: '#b9a9b0' },
+  autumn: { 1: '#2a1f3d', 2: '#3d2a48', 3: '#5a3650', 4: '#7d4a52', 5: '#a5644f', 6: '#6d4a5a', 7: '#4f3646', 8: '#8a5a2e', 9: '#b9803c', 10: '#e0b05a', 39: '#7a2e1e', 40: '#c0622a' },
+  spring: { 1: '#3b6fb0', 2: '#4d84c4', 3: '#66a0d6', 4: '#8cbde4', 5: '#b8dbef', 6: '#7fa8a0', 7: '#5e8c6c', 8: '#4f8a4a', 9: '#79b45a', 10: '#a8d877', 39: '#2f6a3a', 40: '#4f9a4f' },
+  dusk: { 1: '#1c1d3a', 2: '#2a2a4c', 3: '#3d3a5e', 4: '#5a4d70', 5: '#7a6680', 6: '#4c4466', 7: '#363352' },
+  grey: { 1: '#16171c', 2: '#1d1f26', 3: '#262832', 4: '#30333f', 5: '#444857', 6: '#3a3d4a', 7: '#2b2e38' },
+};
+const RGBS = {};
+for (const [k, o] of Object.entries(GRADES)) RGBS[k] = BASE.map((c, i) => (o[i] ? hex(o[i]) : c));
+
+// ───────── 缓冲和小工具 ─────────
+const BF = new Uint8Array(NPX), BA = new Uint8Array(NPX), BB = new Uint8Array(NPX), BU = new Uint8Array(NPX), CLEAR = 255;
+let CUR = BF, CAMX = 0, CAMY = 0;                         // 镜头：整像素平移，不缩放
+const MASK = new Uint8Array(NPX);                             // 每个像素用哪张调色板：0 主调，1 副调（转场里两个时空同屏）
+function px(x, y, c) { x = Math.round(x) - CAMX; y = Math.round(y) - CAMY; if (x < 0 || y < 0 || x >= LW || y >= LH) return; CUR[y * LW + x] = c; }
+function get(x, y) { x -= CAMX; y -= CAMY; if (x < 0 || y < 0 || x >= LW || y >= LH) return -1; return CUR[y * LW + x]; }
+function rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, c); }
+function hline(x0, x1, y, c) { for (let x = x0; x <= x1; x++) px(x, y, c); }
+const F12 = (t) => Math.floor(t * 12 + 1e-6);
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bt = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+function dith(ramp, v, x, y) { const n = ramp.length - 1; if (v <= 0) return ramp[0]; if (v >= n) return ramp[n]; const k = Math.floor(v); return v - k > bt(x, y) ? ramp[k + 1] : ramp[k]; }
+const TEX = new Float32Array(64 * 64);
+{ const r = MV.rng('tex'); for (let i = 0; i < TEX.length; i++) TEX[i] = r(); }
+const tex = (x, y) => TEX[((y & 63) << 6) | (x & 63)];
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const KEY = (x, y) => ((y + 1024) << 12) | (x + 1024);
+function Comp() { this.m = new Map(); }
+Comp.prototype.add = function (cells, outline) {
+  if (outline !== undefined) {
+    const own = new Set(); for (const [x, y] of cells) own.add(KEY(x, y));
+    for (const [x, y] of cells) for (const [dx, dy] of N4) { const k = KEY(x + dx, y + dy); if (!own.has(k)) this.m.set(k, outline); }
+  }
+  for (const [x, y, c] of cells) this.m.set(KEY(x, y), c);
+  return this;
+};
+Comp.prototype.dot = function (list, c) { for (const [x, y] of list) this.m.set(KEY(Math.round(x), Math.round(y)), c); return this; };
+Comp.prototype.blit = function () { for (const [k, c] of this.m) px((k & 4095) - 1024, (k >> 12) - 1024, c); };
+function poly(pts, c) {
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const out = [];
+  for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
+    const cy = y + 0.5, xs = [];
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > cy) !== (yj > cy)) xs.push(xi + ((cy - yi) / (yj - yi)) * (xj - xi));
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - 0.5); x + 0.5 < xs[k + 1]; x++) out.push([x, y, typeof c === 'function' ? c(x, y) : c]);
+  }
+  return out;
+}
+function disc(cx, cy, r, c) {
+  const out = [];
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++)
+    if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) out.push([x, y, typeof c === 'function' ? c(x, y) : c]);
+  return out;
+}
+function cap(x0, y0, x1, y1, r, c) {
+  const out = [], vx = x1 - x0, vy = y1 - y0, L2 = vx * vx + vy * vy || 1;
+  for (let y = Math.floor(Math.min(y0, y1) - r); y <= Math.ceil(Math.max(y0, y1) + r); y++)
+    for (let x = Math.floor(Math.min(x0, x1) - r); x <= Math.ceil(Math.max(x0, x1) + r); x++) {
+      const u = clamp(((x + 0.5 - x0) * vx + (y + 0.5 - y0) * vy) / L2), ex = x + 0.5 - (x0 + u * vx), ey = y + 0.5 - (y0 + u * vy);
+      if (ex * ex + ey * ey <= r * r) out.push([x, y, typeof c === 'function' ? c(u, x, y) : c]);
+    }
+  return out;
+}
+const line = (x0, y0, x1, y1) => { const out = [], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) out.push([Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]); return out; };
+// 把 character.js 也要用的工具挂到全局
+Object.assign(window, { Comp, poly, disc, cap, line, bt, clamp });
+
+// 设定页画出来的精灵 → 本页序号；alpha < 1 时按抖动只画一部分（半透明的她）；grey 时整张褪成灰
+const GREYS = [26, 28, 27, 9, 10];
+function blitSheet(C, o = {}) {
+  const alpha = o.alpha ?? 1, dx = o.dx || 0, dy = o.dy || 0, s = o.scale || 1;
+  for (const [k, c0] of C.m) {
+    const x = (k & 4095) - 1024, y = (k >> 12) - 1024;
+    let c0m = o.map && o.map[c0] !== undefined ? o.map[c0] : c0;
+    if (o.age && (c0m === 8 || c0m === 9) && bt(x, y) < o.age) c0m = c0m === 8 ? 19 : 18;
+    let c = SHEET_TO_WORLD[c0m];
+    if (o.dark) c = o.dark;
+    if (o.grey && c0 !== 0) { const [r, g, b] = BASE[c]; const L = (0.3 * r + 0.59 * g + 0.11 * b) / 255; c = GREYS[Math.min(4, Math.floor(L * 5))]; }
+    for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
+      const X = dx + x * s + i, Y = o.flipY !== undefined ? 2 * o.flipY - (dy + y * s + j) : dy + y * s + j;
+      if (alpha < 1 && bt(X, Y) >= alpha) continue;
+      px(X, Y, c);
+    }
+  }
+}
+
+// ───────── 场景零件（沿用样图）─────────
+const HZ = 112;
+function sky(t, o = {}) {
+  for (let y = Math.min(0, CAMY); y < HZ + 10; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, dith([1, 2, 3, 4, 5], (Math.max(0, y) / HZ) ** 1.4 * 4, x, y));
+  if (o.stars !== false) {
+    const r = MV.rng('stars');
+    for (let i = 0; i < 90; i++) { const x = Math.floor(r() * (LW + 60)), y = Math.floor(r() * 210) - 140, ph = Math.floor(r() * 6); if ((F12(t) + ph) % 9 !== 0) px(x, y, r() < 0.3 ? 9 : 8); }
+  }
+  if (o.moon !== false) moon(o.mx ?? 70, o.my ?? 30, o.phase ?? 0.15, o.mr ?? 9);
+}
+// phase：0 细月（狼牙月），1 满月
+function moon(MX, MY, phase, R = 9) {
+  const off = (1 - phase) * R * 0.9;
+  for (let y = MY - R - 4; y <= MY + R + 4; y++) for (let x = MX - R - 4; x <= MX + R + 4; x++) {
+    const d = (x + 0.5 - MX) ** 2 + (y + 0.5 - MY) ** 2, a = d <= R * R;
+    const b = phase < 1 && (x + 0.5 - MX - off * 0.4) ** 2 + (y + 0.5 - MY + off * 0.3) ** 2 <= (R * (0.95 - phase * 0.1)) ** 2 && off > 0.5;
+    if (a && !b) px(x, y, 10);
+    else if (!a && d <= (R + 2.5) ** 2 && !b && bt(x, y) < 0.3) px(x, y, 5);
+  }
+}
+function ridge(x, base, amp, f, ph) { const a = 1 - Math.abs(Math.sin(x * f + ph)), b = 1 - Math.abs(Math.sin(x * f * 2.3 + ph * 1.7)); return Math.round(base - amp * (0.75 * a * a + 0.35 * b * b)); }
+function mountains(off = 0) {
+  for (let x = CAMX; x < CAMX + LW; x++) { const top = ridge(x + off * 0.3, 92, 34, 0.031, 2.1); for (let y = top; y < HZ; y++) px(x, y, (y - top < 1 && top < 72) ? 8 : dith([4, 5], 0.4 + (y - top) / 30, x, y)); }
+  for (let x = CAMX; x < CAMX + LW; x++) {
+    const X = x + off * 0.6, top = ridge(X, 100, 50, 0.019, 0.6), nx = ridge(X + 1, 100, 50, 0.019, 0.6);
+    for (let y = top; y < HZ + 4; y++) {
+      let c = nx > top ? 5 : 6;
+      if (y - top < 2 && top < 80) c = y === top ? 10 : 9; else if (y - top < 5 && top < 80 && bt(x, y) < 0.4) c = 8;
+      const fog = (y - (HZ - 30)) / 30; if (fog > 0 && fog > bt(x, y) * 1.3) c = 5;
+      px(x, y, c);
+    }
+  }
+  for (let x = CAMX; x < CAMX + LW; x++) { const X = x + off; const top = Math.round(96 + 8 * Math.sin(X * 0.035 + 1.3) + 4 * Math.sin(X * 0.11)); for (let y = top; y < 124; y++) px(x, y, y === top ? 8 : 7); }
+}
+function fog(t, y0 = 96, y1 = 122, speed = 7) {
+  for (let y = y0; y < y1; y++) for (let x = CAMX; x < CAMX + LW; x++) {
+    const n = tex((x + Math.floor(t * speed)) >> 2, y >> 1) * 0.6 + tex((x + Math.floor(t * speed * 0.6)) >> 3, (y >> 2) + 9) * 0.6;
+    const edge = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2));
+    if (n * edge > 0.42 + bt(x, y) * 0.35) px(x, y, n * edge > 0.62 ? 8 : 5);
+  }
+}
+function bigFlakes(t, n = 10) {                                // 镜头前的大雪片：3×3、落得快，让整片一直在动
+  const r = MV.rng('big');
+  for (let i = 0; i < n; i++) {
+    const x0 = r() * LW, y0 = r() * LH, v = 34 + r() * 20, tt = F12(t) / 12;
+    const y = Math.floor((y0 + v * tt) % (LH + 10)) - 5 + CAMY, x = Math.floor(((x0 - tt * 12 + 4 * Math.sin(tt * 2 + i)) % LW + LW) % LW) + CAMX;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) px(x + dx, y + dy, dx || dy ? 9 : 10);
+  }
+}
+function pine(t, X = 34, Y = 0, s = 1) {
+  for (let y = 64 * s + Y; y < 136 + Y; y++) { const w = y > 120 + Y ? 3 : 2; for (let i = 0; i < w * s; i++) px(X + i, y, i === 0 ? 11 : 0); }
+  const TIERS = [[70, 9, -1], [80, 14, 1], [92, 18, -1], [104, 22, 1], [116, 24, -1]];
+  TIERS.forEach(([y0, w, dir], k) => {
+    for (let j = 0; j < 7 * s; j++) {
+      const half = Math.round(w * s * (0.35 + j / (10 * s))), cx = X + 1 + dir * 3 * s;
+      for (let i = -half; i <= half; i++) {
+        const x = cx + i, y = Y + 136 - (136 - y0) * s + j;
+        let c = j < 2 * s ? 10 : j < 3 * s ? (bt(x, y) < 0.5 ? 9 : 40) : (i < 0 ? 40 : 39);
+        if (j > 4 * s && (i + y) % 3 === 0) c = 39;
+        if (Math.abs(i) === half) c = j < 3 * s ? 8 : 0;
+        px(x, y, c);
+      }
+    }
+  });
+}
+const FLOOR = 136;
+function railing(broken = 0) {
+  for (let x = CAMX; x < CAMX + LW; x++) for (let y = 124; y < FLOOR; y++) px(x, y, dith([2, 3], 0.6, x, y));
+  for (let x = CAMX; x < CAMX + LW; x++) { if (broken && x > 90 && x < 90 + broken * 40) continue; px(x, 121, 10); px(x, 122, x % 7 ? 9 : 8); rect(x, 123, 1, 3, x % 9 === 0 ? 11 : 12); px(x, 126, 11); }
+  for (let x = 4; x < LW; x += 6) { rect(x, 127, 2, FLOOR - 127, 12); px(x, 127, 13); px(x + 1, 127, 11); }
+  for (let x = 0; x < LW; x += 40) { rect(x, 117, 5, FLOOR - 117, 12); rect(x, 117, 5, 1, 13); rect(x, 115, 5, 2, 10); }
+  hline(0, LW - 1, FLOOR - 1, 11);
+}
+function ground(t, lampOn = true) {
+  for (let y = FLOOR; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) {
+    const d = (y - FLOOR) / (LH - FLOOR);
+    let c = dith([8, 9, 10], 0.4 + d * 1.2 + (tex(x >> 1, y) - 0.5) * 0.5, x, y);
+    if ((y === 146 || y === 160) && tex(x, 7) < 0.55) c = 8;
+    if (lampOn) { const lx = (x - 286) / 34, ly = (y - 150) / 12, g = 1 - Math.sqrt(lx * lx + ly * ly); if (g > 0 && g * 0.9 > bt(x, y)) c = c === 10 || g > 0.5 ? 16 : 29; }
+    px(x, y, c);
+  }
+}
+function lamp(t, on = true) {
+  const flick = [0, 1, 0, 0, 1, 0][F12(t) % 6], C = new Comp();
+  C.add(poly([[278, 150], [295, 150], [293, 146], [280, 146]], 12), 0);
+  C.add(poly([[283, 146], [290, 146], [290, 122], [283, 122]], (x) => (x < 285 ? 13 : 12)), 0);
+  C.add(poly([[280, 122], [293, 122], [293, 110], [280, 110]], 12), 0);
+  C.add(poly([[283, 120], [290, 120], [290, 112], [283, 112]], (x, y) => (!on ? 11 : (x + y + flick) % 4 === 0 ? 15 : 16)), on ? 14 : 0);
+  C.add(poly([[275, 110], [298, 110], [293, 105], [280, 105]], 11), 0);
+  C.add(poly([[279, 105], [294, 105], [292, 102], [281, 102]], 10), 8);
+  C.blit();
+  if (on) for (let y = 100; y < 132; y++) for (let x = 268; x < 306; x++) { const d = Math.hypot(x - 286.5, (y - 116) * 1.2) / 18; if (d < 0.75 && get(x, y) >= 1 && get(x, y) <= 7 && (0.75 - d) * 0.45 > bt(x, y)) px(x, y, (1 - d) > 0.6 ? 15 : 14); }
+}
+function stool(x0, snow) {
+  const C = new Comp();
+  C.add(poly([[x0, 140], [x0 + 14, 140], [x0 + 13, 151], [x0 + 1, 151]], (x) => (x < x0 + 3 ? 13 : x > x0 + 11 ? 11 : 12)), 0);
+  C.add(poly([[x0 - 1, 137], [x0 + 15, 137], [x0 + 15, 140], [x0 - 1, 140]], 13), 0);
+  if (snow) C.add(poly([[x0 - 1, 137], [x0 + 15, 137], [x0 + 13, 133], [x0 + 8, 132], [x0 + 2, 134]], (x, y) => (y < 135 ? 10 : 9)), 8);
+  C.blit();
+}
+// 石桌：notches 桌沿刻痕的多少（0–1）；cups 两只杯子 [他的, 对面的]：'full' | 'snow' | 'empty' | null
+function stoneTable(o = {}) {
+  const C = new Comp();
+  C.add(poly([[184, 150], [204, 150], [201, 145], [187, 145]], 12), 0);
+  C.add(poly([[188, 145], [200, 145], [199, 127], [189, 127]], (x) => (x < 191 ? 13 : x > 197 ? 11 : 12)), 0);
+  C.add(poly([[170, 123], [218, 123], [218, 128], [170, 128]], (x, y) => (y === 123 ? 13 : 12)), 0);
+  if (o.snow !== false) C.add(poly([[170, 123], [218, 123], [216, 121], [204, 120], [190, 121], [178, 120], [171, 121]], (x, y) => (y < 122 ? 10 : 9)), 8);
+  C.blit();
+  const n = Math.round((o.notches || 0) * 46);                                          // 刻痕：桌沿一道道竖线
+  for (let i = 0; i < n; i++) { const x = 171 + i; px(x, 125, 11); px(x, 126, 11); if (i % 5 === 4) px(x, 124, 11); }
+  if (o.box) {                                                                           // 小木匣
+    const X = new Comp();
+    if (o.box === 'up') X.add(poly([[174, 115], [184, 115], [184, 122], [174, 122]], (x, y) => (y === 115 ? 50 : 49)), 0);
+    else X.add(poly([[173, 118], [182, 114], [186, 120], [177, 123]], (x, y) => ((x + y) % 5 ? 49 : 50)), 0);
+    X.blit();
+  }
+  if (o.jug === 'tipped') {
+    const J = new Comp();
+    J.add(poly([[186, 116], [198, 116], [199, 122], [185, 122]], (x) => (x < 189 ? 25 : 9)), 0);
+    J.add(poly([[198, 117], [203, 118], [203, 120], [198, 121]], 8), 0);
+    J.blit();
+  } else if (o.jug !== false) {
+    const J = new Comp();
+    J.add(disc(192, 115.5, 4.5, (x) => (x < 191 ? 25 : x > 194 ? 8 : 9)), 0);
+    J.add(poly([[190, 111], [194, 111], [194, 108], [190, 108]], 9), 0);
+    J.add(poly([[196, 113], [200, 109], [201, 110], [197, 115]], 8), 0);
+    J.add([[190, 115, 22], [191, 115, 22], [192, 115, 22], [193, 115, 22], [194, 115, 22]]);
+    J.blit();
+  }
+  const cups = o.cups || [null, 'snow'];
+  [[176, cups[0]], [207, cups[1]]].forEach(([x, k]) => {
+    if (!k) return;
+    const K = new Comp();
+    K.add(poly([[x, 119], [x + 6, 119], [x + 5, 122], [x + 1, 122]], 25), 0);
+    if (k === 'snow') K.add([[x, 118, 10], [x + 1, 117, 10], [x + 2, 117, 10], [x + 3, 117, 10], [x + 4, 117, 10], [x + 5, 118, 10]]);
+    if (k === 'full') K.add([[x + 1, 119, 16], [x + 2, 119, 16], [x + 3, 119, 16], [x + 4, 119, 16]]);
+    K.blit();
+  });
+}
+function snowfall(t, near, amt = 1) {
+  const r = MV.rng(near ? 'snowN' : 'snowF'), n = Math.round((near ? 34 : 90) * amt);
+  for (let i = 0; i < n; i++) {
+    const x0 = r() * LW, y0 = r() * (LH + 20), v = near ? 16 + r() * 10 : 6 + r() * 5, ph = r() * 6.28, amp = near ? 3 : 1.5, tt = F12(t) / 12;
+    const y = Math.floor((y0 + v * tt) % (LH + 20)) - 10 + CAMY, x = Math.floor(((x0 + amp * Math.sin(tt * 1.3 + ph) - tt * (near ? 5 : 2)) % LW + LW) % LW) + CAMX;
+    if (near && i % 3 === 0) { px(x, y, 10); px(x + 1, y, 10); px(x, y + 1, 10); px(x + 1, y + 1, 9); } else px(x, y, near ? 10 : (i % 2 ? 9 : 8));
+  }
+}
+
+// ───────── 角色摆位 ─────────
+const HIM = (t, pose = 2) => seatC(148, 136, pose, [0, 1, 0, -1][Math.floor(F12(t) / 3) % 4]);
+const HER = (t, pose = 2) => seatA(235, 136, pose, [0, 1, 0, -1][Math.floor(F12(t) / 3) % 4]);
+const YOUNG = (pose = 2) => seatYoung(148, 136, pose);
+
+// ───────── 场景 ─────────
+// 现在 / 回忆里的石台。o: phase 月相、lamp、notches、cups、him、her('solid'|'ghost'|null)、young、snowAmt、noSnowTable、broken、pineOff
+function terrace(t, o = {}) {
+  sky(t, { phase: o.phase ?? 0.15, mx: o.mx, my: o.my, mr: o.mr });
+  mountains();
+  fog(t);
+  snowfall(t, false, o.snowAmt ?? 1);
+  if (o.pine !== false) pine(t, 34 - Math.round(((o.pineS || 1) - 1) * 10), 0, o.pineS || 1);
+  railing(o.broken || 0);
+  ground(t, o.lamp !== false);
+  lamp(t, o.lamp !== false);
+  stool(141, !o.him && !o.young);
+  stool(228, !o.her);
+  stoneTable({ notches: o.notches, cups: o.cups, snow: !o.noSnowTable, jug: o.jug, box: o.box });
+  const breathe = Math.floor(t * 1.5) % 2;
+  if (o.him) blitSheet(HIM(t, o.pose ?? 2), { dy: o.pose === 0 ? breathe : 0 });
+  if (o.extra) o.extra(t);
+  if (o.young) blitSheet(YOUNG(o.pose ?? 2));
+  if (o.her) blitSheet(HER(t, o.herPose ?? 2), { alpha: o.her === 'ghost' ? 0.45 : 1 });
+  if (o.snowAmt !== 0) { snowfall(t, true, o.snowAmt ?? 1); bigFlakes(t, Math.round(8 * (o.snowAmt ?? 1))); }
+}
+// 河边灯会（第 1 关）；ruin：废了、河冻住
+function river(t, o = {}) {
+  sky(t, { phase: 1, mx: 250, my: 26, mr: 8, stars: !o.ruin });
+  // 远处城楼剪影 + 暖窗
+  for (let x = CAMX; x < CAMX + LW; x++) {
+    const h = 78 + Math.round(10 * Math.abs(Math.sin(x * 0.07)) + (Math.floor(x / 18) % 3) * 6);
+    for (let y = h; y < 118; y++) {
+      let c = 2;
+      if (!o.ruin && (x % 6 === 2) && (y % 7 === 3) && tex(x, y) < 0.55) c = 16;
+      if (y === h) c = o.ruin ? 9 : 3;
+      px(x, y, c);
+    }
+    if (h < 88 && x % 18 < 2) for (let y = h - 6; y < h; y++) px(x, y, 2);            // 屋脊
+  }
+  // 河
+  for (let y = 118; y < 150; y++) for (let x = CAMX; x < CAMX + LW; x++) {
+    let c = o.ruin ? dith([9, 10], 0.5 + (tex(x, y) - 0.5), x, y) : dith([1, 2, 3], (y - 118) / 16, x, y);
+    if (!o.ruin && (y % 4 === 0) && tex(x + Math.floor(t * 8), y) < 0.12) c = 5;
+    px(x, y, c);
+  }
+  if (!o.ruin) {
+    const r = MV.rng('lanterns');
+    for (let i = 0; i < 26; i++) {
+      const y = 121 + Math.floor(r() * 26), x = Math.floor((r() * LW + t * (4 + (y - 118) * 0.3)) % (LW + 10)) - 5;
+      rect(x, y, 3, 2, 16); px(x + 1, y - 1, 15); px(x + 1, y + 2, 14);
+      for (let k = 3; k < 7; k += 2) if (y + k < 150) px(x + 1, y + k, 15);               // 倒影
+    }
+  }
+  // 近岸
+  for (let y = 150; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, o.ruin ? dith([8, 9, 10], 1.2 + (tex(x, y) - 0.5), x, y) : dith([11, 12], 0.4 + tex(x, y) * 0.4, x, y));
+  if (!o.ruin) {
+    // 人群剪影
+    const r = MV.rng('crowd');
+    for (let i = 0; i < 16; i++) { const dir = i % 2 ? 1 : -1, x = Math.floor((r() * LW + dir * t * (4 + i % 3) + LW * 4) % (LW + 40)) - 20 + CAMX, h = 12 + Math.floor(r() * 5) - ((F12(t) + i) % 4 < 2 ? 0 : 1); if (Math.abs(x - (o.cx ?? 160)) < 30) continue; for (let y = 150 - h; y < 152; y++) for (let k = -2; k <= 2; k++) px(x + k, y, y < 154 - h ? 0 : 17); px(x, 148 - h, 0); }
+    // 摊位顶棚 + 灯笼
+    for (const sx of [20, 250]) { rect(sx, 136, 46, 3, 22); rect(sx + 2, 139, 2, 14, 51); rect(sx + 42, 139, 2, 14, 51); for (let k = 0; k < 4; k++) { rect(sx + 6 + k * 10, 141, 3, 4, 16); px(sx + 7 + k * 10, 140, 0); } }
+  } else {
+    for (const sx of [20, 250]) { for (let y = 144; y < 152; y++) for (let x = sx; x < sx + 40; x++) if (Math.abs(x - sx - 20) * 0.4 + (152 - y) < 8) px(x, y, y < 147 ? 10 : 9); rect(sx + 6, 138, 2, 8, 11); rect(sx + 30, 140, 2, 6, 11); }   // 被雪埋住的摊子，只剩几根柱子
+  }
+}
+// 雪松下的空地（第 3 关：初雪）
+function clearing(t, o = {}) {
+  sky(t, { phase: 0.2, mx: 260, my: 28 });
+  mountains(40);
+  snowfall(t, false, 0.6);
+  for (let y = 124; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, dith([8, 9, 10], 0.6 + (y - 124) / 40 + (tex(x >> 1, y) - 0.5) * 0.4, x, y));
+  pine(t, 70, -6, 1.5);
+  stool(70, false); stool(110, false);                                                // 两块石头
+  if (o.young) blitSheet(seatYoung(117, 136, o.pose ?? 2), { dx: 0 });
+  if (o.her !== false) blitSheet(seatA(77, 136, o.herPose ?? 0, 0), { alpha: o.herAlpha ?? 1 });
+  snowfall(t, true, 0.6);
+}
+// 春天草地、小溪（尾声）
+function meadow(t, o = {}) {
+  sky(t, { moon: false, stars: false });
+  mountains(80);
+  for (let y = 118; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) {
+    let c = dith([8, 9, 10], 0.8 + (y - 118) / 50 + (tex(x >> 1, y) - 0.5) * 0.5, x, y);
+    const sy = 150 + Math.round(4 * Math.sin(x * 0.03));
+    if (o.stream && y >= sy && y < sy + 6) c = dith([3, 4, 5], (y - sy) / 3 + (tex(x + F12(t), y) - 0.5), x, y);
+    if (tex(x, y + 3) < 0.03 && y > 124) c = 22;                                          // 小红花
+    else if (y > 124 && Math.sin(x * 0.045 + y * 0.02 - t * 2.4) > 0.86 && bt(x, y) < 0.6 && c !== 3 && c !== 4 && c !== 5) c = 10;   // 风吹过草地的亮带
+    px(x, y, c);
+  }
+  // 白云
+  for (const [cx0, cy] of [[60, 30], [200, 22], [330, 40]]) { const cx = Math.round(((cx0 + t * 6) % 400) - 40); for (let k = 0; k < 4; k++) for (const [x, y] of disc(cx + k * 7, cy - (k % 2) * 3, 6, 0)) px(x, y, 25); }
+}
+// 酒馆（回忆，暖）
+function tavern(t) {
+  for (let y = 0; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, (x % 24 === 0 || y % 30 === 0) ? 51 : dith([51, 49], 0.4 + tex(x, y >> 2) * 0.6, x, y));
+  rect(40, 30, 50, 34, 2); rect(64, 30, 2, 34, 51); rect(40, 46, 50, 2, 51);           // 窗：外面是夜
+  for (const lx0 of [130, 230]) { const lx = lx0 + Math.round(Math.sin(t * 2.6 + lx0) * 3); for (let y = 0; y < 30; y++) px(lx0 + Math.round((lx - lx0) * y / 30), y, 31); for (const [x, y] of disc(lx, 38, 7, (x, y) => ((y + x) % 4 === 0 ? 15 : 16))) px(x, y, 22 === 0 ? 0 : (y % 4 === 0 ? 41 : 22)); }
+  for (let y = 136; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, dith([51, 49, 50], 0.6 + (y - 136) / 40, x, y));
+  stool(141, false); stool(228, false);
+  const C = new Comp(); C.add(poly([[168, 123], [220, 123], [220, 128], [168, 128]], 50), 0); C.add(poly([[188, 128], [200, 128], [199, 150], [189, 150]], 49), 0); C.blit();
+  blitSheet(YOUNG(2)); blitSheet(HER(t, 2));
+}
+// 近景胸像：背景是一片带雪的夜（或回忆的颜色）
+function closeBg(t, o = {}) {
+  CAMX = CAMX; for (let y = 0; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, dith([1, 2, 3, 4], (y / LH) * 3.2, x, y));
+  if (o.moon) moon(250, 34, 1, 14);
+  if (o.snow !== false) { snowfall(t, false, 0.9); fog(t, 120, 170, 10); }
+}
+function bust(which, cx = 160, top = 34, o = {}) {
+  const C = which === 'him' ? bustC(cx, top) : which === 'young' ? bustYoung(cx, top) : bustA(cx, top);
+  blitSheet(C, o);
+}
+// 桌面特写：一块石面占满下半屏
+function tableTop(t, o = {}) {
+  closeBg(t, { snow: true });
+  for (let y = 96; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, y < 100 ? (y === 96 ? 10 : 9) : dith([12, 13], 0.3 + tex(x >> 1, y >> 1) * 0.6, x, y));
+  for (let y = 150; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) px(x, y, 11);
+  if (o.notches) for (let i = 0; i < Math.round(o.notches * 100); i++) { const x = 10 + i * 3; if (x > 310) break; for (let y = 152; y < 168; y++) px(x, y, 0); }
+}
+// 游戏界面字
+function bigText(s, cx, y, c, shadow = 0) { const w = textW(s); text(s, Math.round(cx - w / 2), y, c, shadow); }
+
+
+// ───────── 动画用的小件 ─────────
+const DB = (k) => SONG.downbeats[k];
+const XA = new Uint8Array(NPX), XB = new Uint8Array(NPX), XM = new Uint8Array(NPX), XN = new Uint8Array(NPX);                      // 第 k 个小节头（歌里的秒）
+const ez = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const span = (t, a, b) => clamp((t - a) / (b - a));
+// 菱形格子转场：A、B 两块缓冲按格子换。离 (cx, cy) 越近的格子越早翻开，格子里菱形从中心长满，边上亮一格白。
+// p 0→1 是 A→B；返回时写进 BF，MASK 标出 B 的像素（用副调色板）
+const CELL = 16;
+function diamondWipe(p, cx, cy, bMask = 1) {
+  const maxd = Math.hypot(LW, LH), spread = 0.6;
+  for (let y = 0; y < LH; y++) for (let x = CAMX; x < CAMX + LW; x++) {
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), ccx = gx * CELL + CELL / 2, ccy = gy * CELL + CELL / 2;
+    const dn = Math.hypot(ccx - cx, ccy - cy) / maxd;
+    const u = clamp((p * (1 + spread) - dn * spread) / 1);              // 这一格开到多大
+    const m = (Math.abs(x + 0.5 - ccx) + Math.abs(y + 0.5 - ccy)) / CELL; // 0 中心，1 角上
+    const i = y * LW + x;
+    if (m < u * 1.0 - 0.06) { BF[i] = BB[i]; MASK[i] = bMask; }
+    else if (m < u * 1.0 && u > 0 && u < 1) { BF[i] = 10; MASK[i] = 0; }
+    else { BF[i] = BA[i]; MASK[i] = 1 - bMask; }
+  }
+}
+// 画进 A / B 缓冲
+function into(buf, fn) { const keep = CUR; CUR = buf; buf.fill(0); fn(); CUR = keep; CAMX = CAMY = 0; }
+// 走路：12 fps 换张，身子一起一伏
+function walker(C, phase) { const bob = phase % 4 < 2 ? 0 : -1; const out = new Comp(); for (const [k, c] of C.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; out.m.set(KEY(x, y + bob), c); } return out; }
+// 白蝶：两张翅膀
+function butterfly(x, y, t) {
+  const f = F12(t) % 2, P = (a, b, c) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) px(x + a * 2 + i, y + b * 2 + j, c); };
+  P(0, 0, 10); P(0, 1, 9);
+  if (f) { P(-1, -1, 10); P(-2, -1, 10); P(1, -1, 10); P(2, -1, 10); P(-1, 0, 10); P(1, 0, 10); P(-2, 0, 9); P(2, 0, 9); }
+  else { P(-1, 0, 10); P(1, 0, 10); P(-1, 1, 9); P(1, 1, 9); P(-2, 1, 9); P(2, 1, 9); }
+  if (F12(t) % 4 === 0) { px(x - 6, y + 6, 9); px(x + 7, y + 8, 9); }
+  return;
+  px(x, y, 10); px(x, y + 1, 9);
+  if (f) { px(x - 1, y - 1, 10); px(x - 2, y - 1, 10); px(x + 1, y - 1, 10); px(x + 2, y - 1, 10); px(x - 1, y, 10); px(x + 1, y, 10); }
+  else { px(x - 1, y, 10); px(x + 1, y, 10); px(x - 1, y + 1, 9); px(x + 1, y + 1, 9); }
+}
+function heart(x, y, c = 22) { for (const [dx, dy] of [[-1, 0], [1, 0], [-2, -1], [-1, -1], [1, -1], [2, -1], [-2, -2], [2, -2], [0, 1], [-1, 1], [1, 1], [0, 2], [0, 0], [-1, -2], [1, -2]]) px(x + dx, y + dy, dy === -2 && Math.abs(dx) === 1 ? 10 : c); }
+
+// ───────── 第一段：前奏 + 主歌一 + 预副歌（0:00–1:09.5），镜 1–9 ─────────
+function s1(t) {                                          // 前奏：从夜空往下摇到石台
+  CAMY = -Math.round(110 * (1 - ez(span(t, 1.0, 13.0))));
+  terrace(t, { cups: [null, null], jug: false, snowAmt: 1 });
+}
+function s2(t) {                                          // 走上来、摆杯斟酒、坐下
+  const sitT = DB(3);                                     // 19.85
+  if (t < sitT) {
+    const x = Math.round(-12 + 160 * ez(span(t, DB(0), DB(2))));
+    terrace(t, { cups: t > DB(2) + 0.5 ? (t > DB(2) + 1.03 ? ['full', 'full'] : ['full', null]) : [null, null], jug: true, noSnowTable: t > DB(2) - 0.4, extra: () => {} });
+    const walking = t < DB(2);
+    blitSheet(walking ? walker(figC(x, 152), F12(t)) : figC(148, 152));
+    if (!walking && t < DB(2) + 1.6) for (let k = 0; k < 3; k++) px(176 + k * 14 + (F12(t) % 3), 119 - (F12(t) % 4), 10);   // 扫雪扬起的雪粒
+  } else {
+    const look = t > DB(4);                               // 第 1 句：抬头看月，再看对面
+    CAMX = look ? Math.round(14 * ez(span(t, DB(4), DB(6)))) : 0;
+    terrace(t, { him: true, pose: 0, cups: ['full', t > DB(5) ? 'snow' : 'full'], box: 'up' });
+  }
+}
+function s3(t) {                                          // 第 2 句：举杯敬对面，重拍上一口喝尽；风吹倒酒壶和木匣
+  const pose = t < 26.08 ? 0 : t < 26.56 ? 1 : t < 28.65 ? 2 : t < 29.18 ? 1 : t < 29.7 ? 0 : t < 30.21 ? 1 : t < 30.74 ? 2 : t < 31.23 ? 1 : t < 31.75 ? 3 : 2;   // 举杯、放下叹一口、再举、一口喝尽
+  const gust = span(t, 31.4, 32.28);
+  CAMX = Math.round(14 * ez(span(t, DB(4), DB(6))));
+  terrace(t, { him: true, pose, cups: [null, 'snow'], box: gust > 0.4 ? 'tilt' : 'up', jug: gust > 0.6 ? 'tipped' : true, snowAmt: 1 + gust * 2 });
+  if (t > 26.56 && t < 31.23) for (let k = 0; k < 3; k++) { const u = ((t - 26.56) * 0.7 + k / 3) % 1; px(165 + Math.round(Math.sin(u * 9 + k) * 2), 80 + Math.round(u * 22), 10); }   // 雪片落进他举着的杯里
+}
+function s4(t) {                                          // 第 3 句：木匣翻倒，银簪滚进雪里，他伸手去捡
+  tableTop(t);
+  const fall = ez(span(t, 32.28, 32.8));
+  const C = new Comp();
+  const a = -fall * 1.45, cx0 = 150, cy0 = 120 + fall * 8, hw = 12, hh = 20;   // 立着的木匣往右倒下，躺平
+  const R = (x, y) => [cx0 + x * Math.cos(a) - y * Math.sin(a) + fall * 18, cy0 + x * Math.sin(a) + y * Math.cos(a) - fall * 4];
+  C.add(poly([R(-hw, -hh), R(hw, -hh), R(hw, hh), R(-hw, hh)], (x, y) => ((x + y) % 9 === 0 ? 50 : 49)), 0);
+  C.add(poly([R(-hw + 3, -hh + 2), R(hw - 3, -hh + 2), R(hw - 3, -hh + 5), R(-hw + 3, -hh + 5)], 51), 0);
+  C.blit();
+  const slide = ez(span(t, 32.5, 34.3)), pxn = Math.round(170 + 70 * slide), py = 134 - Math.round(4 * Math.sin(slide * 3.1));
+  for (let k = 0; k < 26; k++) { px(pxn - 26 + k, py, 36); px(pxn - 26 + k, py + 1, 10); px(pxn - 26 + k, py + 2, 13); }
+  for (const [x, y] of disc(pxn + 2, py + 1, 2.6, 0)) px(x, y, 22); px(pxn + 1, py, 10);
+  if (F12(t) % 6 < 2) px(pxn - 6, py - 1, 10);                                       // 簪上一闪
+  const r = MV.rng('puff');
+  for (let i = 0; i < 30; i++) { const u = span(t, 32.3, 33.8); if (u <= 0 || u >= 1) break; const ang = r() * 3.14, sp = 20 + r() * 40; px(160 + Math.cos(ang) * sp * u, 128 - Math.sin(ang) * sp * u * 0.8 + u * u * 20, i % 3 ? 9 : 10); }
+  const reach = ez(span(t, 35.9, 37.4));
+  if (reach > 0) { const hx = Math.round(20 + (pxn - 34) * reach), hy = 132; const H = new Comp(); H.add(cap(-20, 120, hx - 10, hy - 2, 6, (u) => (u > 0.9 ? 25 : 42)), 0); H.add(cap(hx - 9, hy - 2, hx, hy, 3.2, 23), 0); H.blit(); }
+  snowfall(t, true, 1.2); bigFlakes(t, 10);
+}
+function s5(t) {                                          // 第 4 句：握着簪不动，月亮缺了又圆、圆了又缺
+  const k = t < 38.48 ? 0.15 : t < 39.51 ? 0.5 : t < 40.54 ? 1 : t < 41.57 ? 0.5 : 0.15;
+  CAMX = Math.round(14 - 6 * span(t, 37.92, 42.04));
+  terrace(t, { him: true, pose: 0, phase: k, cups: [null, 'snow'], jug: 'tipped' });
+  if (F12(t) % 8 < 2) { px(166, 117, 10); px(167, 116, 10); }                        // 手里的簪一闪
+}
+function s6(t) {                                          // 第 5 句：一瞬间翻进回忆——她皱眉落泪，格子又合上
+  into(BA, () => { CAMX = 8; terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: 'tipped' }); });
+  into(BB, () => { closeBg(t); blitSheet(bustA(160, 30), { dy: Math.floor(t * 1.5) % 2 }); bigFlakes(t, 8); const tear = ez(span(t, 43.6, 46.5)); for (let k = 0; k < Math.round(14 * tear); k++) px(172 + Math.round(k * 0.15), 74 + k, k > 11 ? 10 : 9); });
+  const p = t < 47.27 ? ez(span(t, 42.04, 42.61)) : 1 - ez(span(t, 47.27, 47.79));
+  diamondWipe(p, 166, 116);
+}
+function s7(t) {                                          // 第 6 句：同一机位，时间一截一截往前跳；只有他一直坐着
+  const k = t < DB(17) ? 0 : t < DB(18) ? 1 : t < DB(19) ? 2 : 3;
+  CAMX = 8;
+  terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: [0.1, 0.3, 0.5, 0.75][k], broken: [0, 0.3, 0.6, 0.9][k], lamp: k % 2 === 0, pineS: [1, 1.08, 1.16, 1.24][k], phase: [0.15, 0.6, 1, 0.3][k], snowAmt: [1, 0.6, 1.6, 1.1][k] });
+}
+function riverScene(t, camx) {
+  CAMX = camx;
+  river(t, { cx: 182 - camx });
+  const ladle = t > 59.19;
+  blitSheet(figYoung(170, 164)); blitSheet(figA(194, 164));
+  if (ladle) {                                            // 她舀起一瓢水递给他；重拍上他接过去
+    const u = ez(span(t, 59.19, 60.2)), hx = Math.round(186 - 8 * u), hy = 146 - Math.round(2 * u);
+    for (const [x, y] of line(hx, hy, hx - 7, hy - 1)) px(x, y, 50);
+    for (const [x, y] of disc(hx - 8, hy, 2, 0)) px(x, y, y > hy ? 16 : 49);
+  }
+  if (t > 61.23 && t < 63.3) heart(182, 108 - Math.round((t - 61.23) * 6));
+  CAMX = 0;
+}
+function s8(t) {                                          // 第 7–8 句：2P 头像发起，格子翻开进第 1 关：灯会河边
+  const camx = Math.round(24 * span(t, 55.03, 64.34));
+  if (t < DB(21)) {
+    into(BA, () => s7(t));
+    into(BB, () => riverScene(t, camx));
+    diamondWipe(ez(span(t, DB(20), DB(21))), LW - 15, 14);
+  } else riverScene(t, camx), MASK.fill(1);
+}
+function s9(t) {                                          // 第 9 句：白蝶从她手里飞起，镜头跟着往上摇进夜空，再落到现在的石台
+  const swap = 67.0;
+  const up = ez(span(t, 64.34, 66.6)), down = ez(span(t, 67.45, 69.4));
+  if (t < swap) {
+    CAMY = -Math.round(120 * up);
+    riverScene(t, 24); CAMY = -Math.round(120 * up);
+    MASK.fill(1);
+    const bx = 186 - 24 + Math.round(30 * up), by = 140 - Math.round(150 * up);
+    CAMY = 0; butterfly(bx, by - (-Math.round(120 * up)), t);
+  } else {
+    CAMY = -Math.round(120 * (1 - down));
+    terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 0.75 });
+    const blend = span(t, swap, 67.6);                     // 只剩夜空的那几帧：暖夜一格格换成冷夜
+    for (let i = 0; i < NPX; i++) MASK[i] = bt(i % LW, (i / LW) | 0) >= blend ? 1 : 0;
+    const bx = 192 - Math.round(36 * down), by = 30 + Math.round(70 * down);
+    CAMY = 0;
+    if (t < 69.4) butterfly(bx, by, t); else { px(148, 100, 10); px(149, 100, 10); }
+  }
+}
+
+// ───────── 第二段起：镜 10–45 ─────────
+const NO_RIBBON = { 16: 8, 17: 8 };                       // 少年时的他还没有发带（发带是他后来送她的）
+const BLACK_HAIR = { 38: 8, 39: 8, 40: 9 };               // 她年少时是黑发
+const YM = (C, o = {}) => blitSheet(C, Object.assign({ map: NO_RIBBON }, o));
+function smoke(t, x0, y0, h = 34, n = 3) {                // 三炷香的烟：一缕缕往上飘、左右摆
+  for (let i = 0; i < n; i++) for (let k = 0; k < h; k++) {
+    const y = y0 - k, x = x0 + i * 2 + Math.round(Math.sin(k * 0.22 + t * 2.2 + i) * (1 + k * 0.06));
+    if (bt(x, y + Math.floor(t * 10)) < 0.7 - k / h * 0.5) px(x, y, k < 4 ? 13 : 27);
+  }
+  for (let i = 0; i < n; i++) { px(x0 + i * 2, y0, 22); px(x0 + i * 2, y0 + 1, 50); px(x0 + i * 2, y0 + 2, 50); }
+}
+function fadeBlack(u) { if (u <= 0) return; for (let i = 0; i < NPX; i++) if (bt(i % LW, (i / LW) | 0) < u) BF[i] = 0; }   // 收光：按抖动点一格格变黑
+function heartsUp(t, x, y, t0, n = 3) { for (let i = 0; i < n; i++) { const u = (t - t0 - i * 0.5); if (u > 0 && u < 2) heart(x + i * 8 - 8, y - Math.round(u * 10), 22); } }
+
+function s10(t) {                                         // 第 10 句：她在雪里转身走远，2P 褪回灰
+  const u = span(t, 69.52, 73.4);
+  terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 0.75 });
+  blitSheet(walker(figA(236 + Math.round(70 * ez(u)), 152), F12(t)), { alpha: 0.85 - u * 0.75 });
+  if (t < 70.0) { px(150, 100, 10); px(151, 100, 10); }
+}
+function s11(t) {                                         // 第 11 句：他点三炷香，烟在半空绕出她的侧影，一阵风就散了
+  terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 0.75 });
+  const rise = span(t, 73.68, 75.0);
+  smoke(t, 186, 118, Math.round(10 + 50 * rise));
+  const form = span(t, 75.74, 76.6) * (1 - span(t, 77.0, 77.79));
+  if (form > 0) blitSheet(bustA(214, 40), { alpha: form * 0.4, dark: 27 });
+}
+function s12(t) {                                         // 第 12 句：举杯向满月，镜头推进杯里的月亮
+  const u = ez(span(t, 77.79, 82.97));
+  closeBg(t, { moon: false });
+  moon(160, Math.round(60 - 30 * u), 1, Math.round(16 + 70 * u));
+  const C = new Comp(), w = Math.round(40 + 160 * u), top = Math.round(118 - 40 * u);
+  { C.add(poly([[160 - w, top], [160 + w, top], [160 + w * 0.8, 200], [160 - w * 0.8, 200]], 25), 0); C.blit(); for (const [x, y] of disc(160, top + 8 + u * 30, 12 + u * 60, 0)) if (y > top + 1) px(x, y, (x + y) % 7 ? 10 : 9); }
+}
+function s13(t) {                                         // 第 13 句：回忆第 2 关，秋天的石台，两人隔桌碰杯
+  const p = t < 83.6 ? ez(span(t, 82.97, 83.6)) : 1;
+  const draw = () => { CAMX = Math.round(10 * span(t, 82.97, 86.08)); terrace(t, { young: true, her: 'solid', herPose: t < 84.01 ? 0 : 2, pose: t < 84.01 ? 0 : 2, phase: 1, mx: 160, my: 26, snowAmt: 0.8, noSnowTable: true, cups: [null, null], lamp: true }); heartsUp(t, 192, 100, 84.5, 2); };
+  into(BA, () => { closeBg(t, { moon: false }); moon(160, 30, 1, 86); });
+  into(BB, draw);
+  diamondWipe(p, 160, 60);
+}
+function s14(t) {                                         // 第 14 句：跳回现在，对面空了；斗笠下一片雪化成水滑下来
+  closeBg(t);
+  blitSheet(bustC(160, 36), { dy: Math.floor(t * 1.5) % 2 });
+  const u = span(t, 87.2, 89.6);
+  for (let k = 0; k < Math.round(12 * u); k++) px(151 + Math.round(k * 0.1), 78 + k, k > 9 ? 10 : 9);
+  bigFlakes(t, 8);
+}
+function s15(t) {                                         // 第 15 句：同机位跳切，一小节一次，他鬓角一次比一次白、刻痕一次比一次多
+  const k = Math.min(3, Math.floor((t - 90.21) / 1.034));
+  terrace(t, { him: false, cups: [null, 'snow'], jug: false, notches: 0.75 + k * 0.08, phase: [0.3, 0.7, 1, 0.5][k], snowAmt: [1, 1.4, 0.8, 1.2][k] });
+  blitSheet(HIM(t, 0), { age: 0.15 + k * 0.15, dy: Math.floor(t * 1.5) % 2 });
+}
+function s16(t) {                                         // 第 16 句：醉倒，撑着头，酒壶空了；灯光一明一暗
+  terrace(t, { him: false, cups: [null, 'snow'], jug: 'tipped', notches: 1, lamp: Math.floor(t * 2) % 3 !== 0 });
+  blitSheet(HIM(t, 1), { age: 0.6, dy: 1 + Math.floor(t * 1.2) % 2 });
+}
+function s17(t) {                                         // 第 17 句：在桌沿刻下一道，拉开看满桌刻痕
+  const reveal = ez(span(t, 101.6, 104.0));
+  tableTop(t, { notches: 0.15 + reveal * 0.85 }); bigFlakes(t, 10);
+  const cutX = 10 + Math.round((0.15 + reveal * 0.85) * 100) * 3;
+  if (reveal < 0.2) { const k = F12(t) % 6; const H = new Comp(); H.add(cap(cutX + 30, 120, cutX + 6, 148 + (k < 3 ? 0 : 2), 2, 36), 0); H.add(cap(cutX + 30, 120, cutX + 44, 106, 4, 42), 0); H.add(disc(cutX + 32, 118, 3, 23), 0); H.blit(); if (k === 0) { px(cutX + 4, 150, 10); px(cutX + 7, 147, 10); } }
+}
+const S18 = [
+  (t) => { closeBg(t, { moon: true }); blitSheet(bustA(160, 32 - Math.round(((t - 104.7) % 2.069) * 1))); },
+  (t) => { closeBg(t); blitSheet(bustC(160, 36)); bigFlakes(t, 14); },
+  (t) => { river(t, { cx: 160 }); YM(figYoung(150, 164)); blitSheet(figA(174, 164)); MASK.fill(1); },
+  (t) => { terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 1 }); smoke(t, 186, 118, 40); },
+  (t) => { terrace(t, { young: true, her: 'solid', pose: 2, herPose: 2, phase: 1, mx: 160, my: 26, snowAmt: 0, noSnowTable: true, cups: [null, null] }); MASK.fill(1); },
+  (t) => { terrace(t, { him: true, pose: 2, cups: [null, 'snow'], jug: false, notches: 1 }); },
+  (t) => { closeBg(t); blitSheet(bustA(160, 32)); bigFlakes(t, 20); snowfall(t, true, 2); },
+  (t) => { closeBg(t); blitSheet(bustC(160, 36), { age: 0.6 }); },
+];
+function s19(t) {                                         // 第 25–26 句：回忆第 3 关，初雪，雪松下；她黑发一缕缕变白；最后一次碰杯
+  const white = 0.3 + 0.7 * span(t, 121.23, 129.0);
+  CAMX = Math.round(12 * span(t, 121.23, 131.59));
+  clearing(t, { her: false });
+  blitSheet(seatYoung(117, 136, t > 128.5 ? 2 : 0), { map: NO_RIBBON });
+  const herC = seatA(77, 136, t > 128.5 ? 2 : 0, 0);
+  const m = {}; for (const k of [38, 39, 40]) m[k] = 8;
+  for (const [k, c] of herC.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; if ([38, 39, 40].includes(c) && bt(x, y) >= white) herC.m.set(k, c === 40 ? 9 : 8); }
+  blitSheet(herC);
+  bigFlakes(t, 10);
+  if (t > 130.54 && t < 131.2) { px(97, 106, 10); px(98, 105, 10); px(99, 106, 10); px(98, 107, 10); }   // 碰杯那一下的闪光
+}
+function s20(t) {                                         // 第 27 句：她把银簪放进木匣，合上，推给他
+  tableTop(t);
+  const close = span(t, 133.65, 134.4), push = ez(span(t, 135.0, 136.8));
+  const bx = Math.round(130 - 40 * push), C = new Comp();
+  C.add(poly([[bx, 118], [bx + 60, 118], [bx + 62, 140], [bx - 2, 140]], (x, y) => ((x + y) % 9 ? 49 : 50)), 0);
+  if (close < 1) C.add(poly([[bx + 4, 120], [bx + 56, 120], [bx + 56, 128], [bx + 4, 128]], 51), 0);
+  C.add(poly([[bx - 2, 116 - Math.round(16 * (1 - close))], [bx + 62, 116 - Math.round(16 * (1 - close))], [bx + 62, 118], [bx - 2, 118]], 50), 0);
+  C.blit();
+  const pinIn = ez(span(t, 131.8, 133.4));
+  if (close < 1) { const y = Math.round(100 + 22 * pinIn); for (let k = 0; k < 26; k++) { px(bx + 18 + k, y, 36); px(bx + 18 + k, y + 1, 13); } for (const [x, y2] of disc(bx + 46, y, 2.4, 0)) px(x, y2, 22); }
+  const H = new Comp(); H.add(cap(330, 96, 250 - Math.round(60 * push), 126, 6, (u) => (u > 0.9 ? 25 : SHEET_TO_WORLD[41])), 0); H.add(disc(246 - Math.round(60 * push), 126, 3.4, 23), 0); H.blit();
+  bigFlakes(t, 8);
+}
+function s21(t) {                                         // 第 28 句：她解下发带，系到他的斗笠上
+  closeBg(t);
+  const C = bustC(160, 40); for (const [k, c] of C.m) if (c === 16 || c === 17) C.m.delete(k);
+  blitSheet(C);
+  const tie = ez(span(t, 137.27, 139.6));
+  const hx = 196, hy = 66;
+  for (const [x, y] of line(hx, hy, hx + 2, Math.round(hy + 26 * tie))) { px(x, y, 22); px(x + 1, y, 41); }
+  if (tie > 0.95) for (const [x, y] of disc(hx + 1, hy + 28, 2.6, 0)) px(x, y, 22);
+  const H = new Comp(); const hand = Math.round(40 * (1 - ez(span(t, 139.6, 141.0))));
+  H.add(cap(330, 110 + hand, 214, 74 + hand, 6, (u) => (u > 0.9 ? 25 : SHEET_TO_WORLD[41])), 0); H.add(disc(210, 72 + hand, 3.6, 23), 0); H.blit();
+  bigFlakes(t, 8);
+}
+function s22(t) {                                         // 第 29 句：他皱眉，她笑着从发梢开始散成雪和白蝶，一格格消失
+  const gone = span(t, 142.5, 147.1);
+  clearing(t, { her: false });
+  blitSheet(seatYoung(117, 136, 0), { map: NO_RIBBON });
+  const herC = seatA(77, 136, 0, 0);
+  for (const [k, c] of herC.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; const cell = (Math.floor(x / 4) * 7 + Math.floor(y / 4) * 13) % 16 / 16; if (cell < gone * 1.1 - (y - 100) / 80 * 0.3) herC.m.delete(k); }
+  blitSheet(herC);
+  for (let i = 0; i < 10; i++) { const u = ((t - 142.5) * 0.4 + i / 10) % 1; if (gone > 0.05 && gone < 1) butterfly(70 + i * 3 + Math.round(u * 40), 110 - Math.round(u * 90), t + i); }
+}
+function s23(t) {                                         // 第 30 句：他戴上斗笠出发；灯会的河边成了废墟，被雪埋了
+  const k = Math.floor((t - 147.1) / 2.069);
+  CAMX = Math.round((t - 147.1) * 6);
+  river(t, { ruin: true });
+  CAMX = 0;
+  blitSheet(walker(figC(80 + Math.round(((t - 147.1) % 2.069) * 40), 166), F12(t)));
+  snowfall(t, true, 1.4); bigFlakes(t, 12);
+}
+function s24(t) {                                         // 第 31–32 句：冻河上一个人走过；凿开冰面，舀一瓢水灌进葫芦
+  river(t, { ruin: true });
+  const walk = t < 158.42;
+  const x = walk ? Math.round(60 + 110 * span(t, 154.34, 158.4)) : 170;
+  blitSheet(walk ? walker(figC(x, 152), F12(t)) : figC(170, 152), { dy: walk ? 0 : 3 });
+  if (!walk) { const u = span(t, 158.5, 161.5); for (const [x2, y2] of disc(186, 150, 4, 0)) px(x2, y2, 3); if (u > 0.3) for (let k = 0; k < 3; k++) px(184 + k, 147 - Math.round(u * 6) + k, 9); }
+  snowfall(t, true, 1); bigFlakes(t, 8);
+}
+function s25(t) {                                         // 第 33 句：冬天不该有的一只白蝶从冰下飞出；镜头跟着它往上摇进夜空，再摇下来已是山上的石台
+  const up = ez(span(t, 163.2, 165.6)), swap = 165.9, down = ez(span(t, 166.3, 168.83));
+  if (t < swap) {
+    CAMY = -Math.round(130 * up); river(t, { ruin: true }); blitSheet(figC(170, 152)); snowfall(t, true, 0.8);
+    CAMY = 0; butterfly(190 + Math.round(40 * up), 140 - Math.round(100 * up), t);
+  } else {
+    CAMY = -Math.round(130 * (1 - down)); terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 1 });
+    CAMY = 0; butterfly(230 - Math.round(4 * down), 40 + Math.round(90 * down), t);
+  }
+}
+function s26(t) {                                         // 第 34–35 句：白蝶落下的地方，她半透明地坐在对面；香烟绕着她
+  const a = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3));
+  terrace(t, { him: true, pose: 0, her: false, cups: [null, 'snow'], jug: false, notches: 1 });
+  blitSheet(HER(t, 0), { alpha: a });
+  if (t > 173.36) smoke(t, 186, 118, 44);
+}
+function s27(t) {                                         // 第 36–37 句：分成两格：左边现在的他、右边回忆里的她，各自举杯敬月；格线卡拍合拢成一个画面
+  const merge = ez(span(t, 182.2, 182.75));
+  into(BA, () => terrace(t, { him: true, pose: t > 179.2 ? 2 : 0, phase: 1, mx: 160, my: 26, cups: [null, null], jug: false, notches: 1, her: merge > 0 ? 'solid' : false, herPose: 2 }));
+  into(BB, () => terrace(t, { her: 'solid', herPose: t > 179.2 ? 2 : 0, phase: 1, mx: 160, my: 26, cups: [null, null], jug: false, notches: 1, lamp: true }));
+  const split = Math.round(160 + 160 * merge);
+  const open = ez(span(t, 178.13, 178.7));
+  for (let i = 0; i < NPX; i++) { const x = i % LW, y = (i / LW) | 0; const useB = x >= split && y < LH * open + 4; BF[i] = useB ? BB[i] : BA[i]; MASK[i] = useB ? 1 : 0; }
+  if (merge < 1) for (let y = 0; y < Math.round(LH * open); y++) { BF[y * LW + Math.min(LW - 1, split)] = 10; if (split > 0) BF[y * LW + split - 1] = 0; }
+  if (t > 183.0 && t < 185.0) heartsUp(t, 192, 96, 183.0, 2);
+}
+function s28(t) {                                         // 第 38 句：一阵风雪扑过来，她又散了
+  const gone = span(t, 185.39, 187.8);
+  terrace(t, { him: true, pose: 0, cups: [null, 'snow'], jug: false, notches: 1, snowAmt: 1 + 2 * (1 - Math.abs(gone - 0.5) * 2) });
+  if (gone < 1) blitSheet(HER(t, 2), { alpha: 0.9 * (1 - gone) });
+  bigFlakes(t, Math.round(30 * (1 - Math.abs(gone - 0.5) * 2)));
+}
+function s29(t) {                                         // 第 39 句：转折——他摘下斗笠，头发已经全白
+  closeBg(t);
+  const lift = ez(span(t, 189.96, 191.6));
+  const C = bustC(160, 36), hat = new Comp(), rest = new Comp();
+  for (const [k, c] of C.m) { const y = (k >> 12) - 1024; if (y < 36 + 36 - 9 + 6 && [29, 30, 31, 6, 7, 16, 17, 0].includes(c) && y < 66) hat.m.set(k, c); else rest.m.set(k, c); }
+  const white = span(t, 191.0, 193.0);
+  blitSheet(rest, { age: 0.3 + 0.7 * white });
+  if (lift < 1) blitSheet(hat, { dy: -Math.round(70 * lift), dx: Math.round(50 * lift) });
+  else { const T = new Comp(); for (const [k, c] of C.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; if (y < 52 && y > 24 && Math.abs(x - 160) < 15 && c !== 10 && c !== 11) T.m.set(k, 8); } blitSheet(T, { age: 0.3 + 0.7 * white }); }
+  bigFlakes(t, 8);
+}
+function s30(t) {                                         // 第 40–41 句：醉倒在桌上，雪一层层盖住他；刻下最后一道，短刀插在桌上
+  const bury = span(t, 193.65, 200.0);
+  terrace(t, { him: false, cups: [null, 'snow'], jug: 'tipped', notches: 1, snowAmt: 1.4 });
+  const C = HIM(t, 1); for (const [k, c] of C.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; if (bt(x, y) < bury * 0.5 && y < 128) C.m.set(k, 7); }
+  blitSheet(C, { dy: 3, age: 1 });
+  if (t > 200.5) { const H = new Comp(); H.add(cap(171, 118, 171, 126, 0.7, 36), 0); H.add(cap(171, 114, 171, 118, 1.2, 51), 0); H.blit(); }
+}
+function s31(t) {                                         // 第 42–48 句：走马灯——每一关像选关格子一拍一闪；最后暗下来，弹出 CONTINUE?
+  const T0 = 203.49, beat = 0.5173;
+  if (t < 213.3) {
+    const F = [() => river(t, { cx: 160 }), () => terrace(t, { young: true, her: 'solid', pose: 2, herPose: 2, phase: 1, snowAmt: 0, noSnowTable: true, cups: [null, null] }), () => clearing(t, {}), () => { closeBg(t); blitSheet(bustA(160, 32)); }, () => { closeBg(t); butterfly(160, 90, t); }, () => tableTop(t, { notches: 1 })];
+    const q = Math.max(0, (t - T0) / beat), k = Math.floor(q) % 6, fr = q % 1;
+    const one = (kk, buf, mbuf) => { CUR = BF; BF.fill(0); MASK.fill(0); F[kk](); CAMX = CAMY = 0; buf.set(BF); mbuf.set(MASK); if ([0, 1, 2].includes(kk)) mbuf.fill(1); };
+    one(k, XA, XM);
+    if (fr > 0.72) { one((k + 1) % 6, XB, XN); const sh = Math.round(ezio((fr - 0.72) / 0.28) * LW); for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const ax = x + sh, i = y * LW + x; if (ax < LW) { BF[i] = XA[y * LW + ax]; MASK[i] = XM[y * LW + ax]; } else { BF[i] = XB[y * LW + ax - LW]; MASK[i] = XN[y * LW + ax - LW]; } } }
+    else { BF.set(XA); MASK.set(XM); }
+    // 选关格子的框
+    for (let x = 6; x < LW - 6; x++) { px(x, 26, 10); px(x, 150, 10); } for (let y = 26; y < 151; y++) { px(6, y, 10); px(LW - 7, y, 10); }
+    if (t > 209.17 && t < 209.6) for (let i = 0; i < NPX; i++) if (bt(i % LW, (i / LW) | 0) < 0.5) BF[i] = 10;   // 重拍一闪
+  } else {
+    const dim = span(t, 213.3, 214.6);
+    terrace(t, { him: false, cups: [null, 'snow'], jug: 'tipped', notches: 1, snowAmt: 1.6, lamp: false });
+    const C = HIM(t, 1); for (const [k] of C.m) { const x = (k & 4095) - 1024, y = (k >> 12) - 1024; if (bt(x, y) < 0.45 && y < 128) C.m.set(k, 7); } blitSheet(C, { dy: 3, age: 1 });
+    fadeBlack(dim * 0.75);
+    if (t > 216.36) { bigText('CONTINUE?', 160, 58, 10, 0); const n = Math.max(0, 9 - Math.floor((t - 216.36) / 0.5173)); bigText(String(n), 160, 76, 22, 0); bigText('是', 160, 100, F12(t) % 4 < 2 ? 10 : 27, 0); px(146, 105, 22); px(147, 106, 22); px(146, 107, 22); }
+  }
+}
+function s32(t) {                                         // 第 49 句：他按下“是”；发带亮起来，2P 恢复彩色，她伸手拉他
+  const u = span(t, 218.3, 219.0);
+  if (t < 220.57) {
+    terrace(t, { him: false, cups: [null, 'snow'], jug: 'tipped', notches: 1, snowAmt: 1, lamp: true });
+    blitSheet(HIM(t, 0), { age: 1 });
+    blitSheet(walker(figA(214 - Math.round(30 * ez(span(t, 218.5, 220.5))), 152), F12(t)));
+    if (u < 1) for (let i = 0; i < NPX; i++) if (bt(i % LW, (i / LW) | 0) < 1 - u) BF[i] = 10;      // 按下去那一下：白光一格格退去
+  }
+}
+function s32b(t) { closeBg(t); blitSheet(bustA(160, 30), { dy: Math.floor(t * 1.5) % 2 }); bigText('2P 加入', 160, 6, 22, 0); bigFlakes(t, 6); }
+function s33(t) {                                         // 第 50 句：香烟变成往山下的光路；雪从脚下化开，整片雪原回到春天
+  const melt = ez(span(t, 225.72, 227.7));
+  terrace(t, { him: true, pose: 0, her: 'solid', herPose: 0, phase: 1, cups: [null, null], jug: false, notches: 1, snowAmt: 1 - melt });
+  smoke(t, 186, 118, 40);
+  for (let i = 0; i < NPX; i++) { const y = (i / LW) | 0, x = i % LW; MASK[i] = (LH - y) / LH < melt * 1.25 - bt(x, y) * 0.25 ? 1 : 0; }
+}
+function s34(t, k, t0) {                                  // 第 51 句：两人手牵手倒着走回每一关（每关一小段，关与关之间横甩）
+  const x = 220 - Math.round((t - t0) * 40);
+  if (k === 0) clearing(t, { her: false }); else if (k === 1) terrace(t, { phase: 1, snowAmt: 0, noSnowTable: true, cups: [null, null], jug: false }); else river(t, { cx: x - 10 });
+  blitSheet(walker(figC(x - 10, k === 2 ? 164 : 150), F12(t)), { age: 1 }); blitSheet(walker(figA(x + 10, k === 2 ? 164 : 150), F12(t) + 2));
+  MASK.fill(1);
+}
+function s35(t) {                                         // 第 52 句：满月下两人的剪影
+  sky(t, { phase: 1, mx: 160, my: 70 + Math.round((t - 231.93) * 2), mr: 34 });
+  for (let y = 140; y < LH; y++) for (let x = 0; x < LW; x++) px(x, y, 2);
+  for (let y = 54; y < 76; y++) for (let x = 0; x < LW; x++) { const n = tex((x + Math.floor(t * 14)) >> 2, y >> 1); if (n * (1 - Math.abs(y - 65) / 11) > 0.45 + bt(x, y) * 0.3) px(x, y, 5); }
+  const S = (C) => { for (const [k] of C.m) C.m.set(k, 0); return C; };
+  blitSheet(S(figC(148, 142))); blitSheet(S(figA(172, 142)));
+  MASK.fill(1);
+}
+function s36(t) {                                         // 第 53 句：漫天白蝶和雪往上飞，绕着两人转
+  closeBg(t, { moon: true });
+  blitSheet(figC(146, 160), { age: 1 }); blitSheet(figA(170, 160));
+  for (let i = 0; i < 18; i++) { const a = t * 1.2 + i * 0.35, r = 30 + (i % 5) * 12; butterfly(160 + Math.round(Math.cos(a) * r), 120 - Math.round(((t - 235.03) * 18 + i * 9) % 140) + Math.round(Math.sin(a) * 6), t + i); }
+}
+function s37(t) {                                         // 第 54 句：倒着的跳切：一小节一步，两人变回年少
+  const k = Math.min(2, Math.floor((t - 239.19) / 1.6));
+  meadow(t);
+  if (k === 0) { blitSheet(figC(146, 160), { age: 1 }); blitSheet(figA(170, 160)); }
+  else if (k === 1) { blitSheet(figC(146, 160)); blitSheet(figA(170, 160), { map: { 38: 39 } }); }
+  else { YM(figYoung(146, 160)); blitSheet(figA(170, 160), { map: BLACK_HAIR }); }
+}
+function s38(t) {                                         // 第 55 句：回忆里的小酒馆，两人喝得脸红、笑成一团
+  CAMX = Math.round(-16 + 32 * span(t, 243.84, 248.49)); tavern(t); CAMX = 0; heartsUp(t, 192, 96, 246.0, 3); heartsUp(t, 192, 96, 244.5, 3);
+}
+function s39(t) {                                         // 第 56 句：春天的石台：桌沿还留着那一圈刻痕，两只杯子，刀柄上系着发带（镜头沿桌沿慢慢横移）
+  CAMX = Math.round(-24 + 48 * span(t, 248.49, 255.72));
+  tableTop(t, { notches: 1 });
+  const C = new Comp(); C.add(poly([[120, 120], [130, 120], [129, 128], [121, 128]], 25), 0); C.add(poly([[190, 120], [200, 120], [199, 128], [191, 128]], 25), 0); C.blit();
+  for (const [x, y] of line(140, 132, 180, 128)) { px(x, y, 36); px(x, y + 1, 13); }
+  const sway = Math.round(Math.sin(t * 3) * 2); for (const [x, y] of line(150, 131, 154 + sway, 142)) px(x, y, 22);
+  const r = MV.rng('petal'); for (let i = 0; i < 34; i++) { const x = Math.floor((r() * LW + t * (10 + i % 5 * 3)) % LW), y = Math.floor((r() * LH + t * (14 + i % 3 * 5)) % LH); px(x, y, 32); px(x + 1, y, 32); px(x, y + 1, 22); }
+}
+function s40(t) {                                         // 第 57–58 句：第一次相遇：她撒开腿跑，少年的他提着葫芦在后面追
+  CAMX = Math.round((t - 255.72) * 10);
+  meadow(t);
+  const her = 150 + Math.round((t - 255.72) * 22), him = her - 40 + Math.round(Math.sin(t * 2) * 4);
+  const hop = (ph) => (Math.floor(t / 0.5173 + ph) % 2 ? -3 : 0);
+  blitSheet(walker(figA(her, 166), F12(t)), { map: BLACK_HAIR, dy: hop(0) }); YM(walker(figYoung(him, 166), F12(t) + 1), { dy: hop(0.5) });
+  CAMX = 0; heartsUp(t, 160, 100, 258.0, 2);
+}
+function s41(t) {                                         // 第 59 句：她蹲在溪边，对着水面倒影扎马尾；他在旁边看呆了
+  meadow(t, { stream: true });
+  const her = figA(150, 148); blitSheet(her, { map: BLACK_HAIR });
+  blitSheet(figA(150, 148), { map: BLACK_HAIR, flipY: 150, alpha: 0.5, dark: 4 });
+  YM(figYoung(210, 150));
+  if (F12(t) % 12 < 6) heart(210, 96, 22);
+}
+function s42(t) {                                         // 第 60 句：她一步跳过小溪，回头招手；他把葫芦一挂也跳过去
+  meadow(t, { stream: true });
+  const j1 = span(t, 266.6, 267.4), j2 = span(t, 269.4, 270.21);
+  const hx = 130 + Math.round(60 * j1), hy = 166 - Math.round(Math.sin(j1 * Math.PI) * 18) - Math.round(20 * j1);
+  blitSheet(figA(hx, hy), { map: BLACK_HAIR });
+  const mx = 100 + Math.round(70 * j2), my = 166 - Math.round(Math.sin(j2 * Math.PI) * 18) - Math.round(20 * j2);
+  YM(figYoung(mx, my));
+}
+function s43(t) {                                         // 第 61–62 句：两人赛跑，像双人关：一拍一跳，头顶冒爱心
+  CAMX = Math.round((t - 270.21) * 16);
+  meadow(t);
+  for (let k = 0; k < 8; k++) { const sx = 200 + k * 70; for (let y = 156; y < 164; y++) for (let x = sx; x < sx + 6; x++) px(x, y, y === 156 ? 50 : 49); }
+  const base = 160 + Math.round((t - 270.21) * 16);
+  const hop = (ph) => -Math.round(Math.abs(Math.sin((t / 0.5173 + ph) * Math.PI)) * 8);
+  blitSheet(figA(base + 14, 166), { map: BLACK_HAIR, dy: hop(0) }); YM(figYoung(base - 14, 166), { dy: hop(0.5) });
+  CAMX = 0;
+  if (Math.floor(t / 0.5173) % 2 === 0) heart(160, 92, 22);
+}
+function s44(t) {                                         // 第 63 句：她的马尾散了，他掏出一条朱红发带替她系上——发带的来历
+  closeBg(t, { snow: false }); meadow(t);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (y > 110) px(x, y, 9);
+  const C = bustA(160, 30); for (const [k, c] of C.m) if (c === 16 || c === 17) C.m.delete(k);
+  blitSheet(C, { map: BLACK_HAIR });
+  const tie = ez(span(t, 278.88, 280.4));
+  if (tie > 0) { for (const [x, y] of line(176, 18, 178 + Math.round(6 * tie), 18 + Math.round(26 * tie))) { px(x, y, 22); px(x + 1, y, 41); } }
+  const H = new Comp(), hand = Math.round(40 * ez(span(t, 280.6, 281.8)));
+  H.add(cap(330, 60 + hand, 196, 24 + hand, 6, (u) => (u > 0.9 ? 25 : 44)), 0); H.add(disc(192, 22 + hand, 3.6, 23), 0); H.blit();
+}
+function s45(t) {                                         // 第 64 句：她拉着他跑出画面；镜头往上摇进天空，天暗成夜、雪又落下；摇回现在的石台：两只空杯，1P 2P 都亮；黑场
+  if (t < 289.85) {
+    CAMY = -Math.round(120 * ez(span(t, 286.0, 289.85)));
+    meadow(t);
+    const x = 160 + Math.round((t - 282.1) * 28);
+    CAMY = -Math.round(120 * ez(span(t, 286.0, 289.85)));
+    blitSheet(walker(figA(x + 12, 166), F12(t)), { map: BLACK_HAIR }); YM(walker(figYoung(x - 8, 166), F12(t) + 1));
+    MASK.fill(1);
+  } else {
+    CAMY = -Math.round(120 * (1 - ez(span(t, 292.5, 295.68))));
+    terrace(t, { him: false, cups: ['empty', 'empty'], jug: false, notches: 1, snowAmt: 0.8 });
+    const blend = span(t, 289.85, 291.5);
+    for (let i = 0; i < NPX; i++) MASK[i] = bt(i % LW, (i / LW) | 0) >= blend ? 1 : 0;
+    CAMY = 0;
+    fadeBlack(span(t, 297.3, 299.0));
+  }
+}
+
+// ───────── 镜头表（时间 = storyboard.md；sketch 是出草图的那一刻）─────────
+// hud: 'solo' 1P 亮、2P 已离线 · 'duo' 1P、2P 都亮 · 'link' 2P 重新连接中 · 'none'
+const B = (n) => MV.beatTime ? MV.beatTime(n) : n;
+const SHOTS = [
+  { n: 1, s: 0, e: 13.65, sk: 8, hud: (t) => (t < 1.46 ? 'none' : 'solo'), draw: s1 },
+  { n: 2, s: 13.65, e: 25.54, sk: 24, hud: 'solo', draw: s2 },
+  { n: 3, s: 25.54, e: 32.28, sk: 28.5, hud: 'solo', draw: s3 },
+  { n: 4, s: 32.28, e: 37.92, sk: 35, hud: 'solo', draw: s4, tin: { k: 'sweep', d: 0.55 } },
+  { n: 5, s: 37.92, e: 42.04, sk: 40.5, hud: (t) => (t > 41.3 ? 'link' : 'solo'), draw: s5, tin: { k: 'radial', d: 0.55, x: 240, y: 134 } },
+  { n: 6, s: 42.04, e: 47.79, sk: 45, hud: (t) => (t < 47.4 ? 'link' : 'solo'), grade2: 'grey', draw: s6 },
+  { n: 7, s: 47.79, e: 55.03, sk: 53, hud: (t) => (t > 54.0 ? 'link' : 'solo'), draw: s7 },
+  { n: 8, s: 55.03, e: 64.34, sk: 61, hud: (t) => (t < 57.1 ? 'link' : 'duo'), grade2: 'warmnight', draw: s8 },
+  { n: 9, s: 64.34, e: 69.52, sk: 66.5, hud: (t) => (t < 67.3 ? 'duo' : 'solo'), grade2: 'warmnight', draw: s9 },
+  { n: 10, s: 69.52, e: 73.68, sk: 71, hud: (t) => (t < 71 ? 'duo' : 'solo'), draw: s10 },
+  { n: 11, s: 73.68, e: 77.79, sk: 76, hud: 'solo', draw: s11 },
+  { n: 12, s: 77.79, e: 82.97, sk: 80, hud: 'solo', draw: s12, tin: { k: 'tilt', d: 0.7, dir: -1 } },
+  { n: 13, s: 82.97, e: 86.08, sk: 85, hud: 'duo', grade2: 'autumn', draw: s13 },
+  { n: 14, s: 86.08, e: 90.21, sk: 88, hud: 'solo', draw: s14, tin: { k: 'diamond', d: 0.55, x: 160, y: 80 } },
+  { n: 15, s: 90.21, e: 94.34, sk: 92, hud: 'solo', draw: s15, tin: { k: 'radial', d: 0.5, x: 160, y: 70 } },
+  { n: 16, s: 94.34, e: 98.48, sk: 96, hud: 'solo', draw: s16 },
+  { n: 17, s: 98.48, e: 104.7, sk: 102, hud: 'solo', draw: s17, tin: { k: 'tilt', d: 0.6, dir: 1 } },
+  ...S18.map((f, k) => ({ n: 18, s: 104.7 + k * 2.069, e: 104.7 + (k + 1) * 2.069, sk: 105.7 + k * 2.069, hud: k === 7 ? 'link' : k % 2 === 0 && k > 0 ? 'duo' : 'solo', grade2: 'warmnight', draw: f, tin: k ? { k: 'whip', d: 0.35, dir: k % 2 ? 1 : -1 } : { k: 'snow', d: 0.6 } })),
+  { n: 19, s: 121.23, e: 131.59, sk: 126, hud: 'duo', grade: 'dusk', draw: s19, tin: { k: 'diamond', d: 0.7, x: 305, y: 14 } },
+  { n: 20, s: 131.59, e: 137.27, sk: 134, hud: 'duo', grade: 'dusk', draw: s20, tin: { k: 'tilt', d: 0.55, dir: 1 } },
+  { n: 21, s: 137.27, e: 141.38, sk: 140, hud: 'duo', grade: 'dusk', draw: s21, tin: { k: 'radial', d: 0.5, x: 120, y: 128 } },
+  { n: 22, s: 141.38, e: 147.1, sk: 145, hud: (t) => (t < 147 ? 'link' : 'solo'), grade: 'dusk', draw: s22, tin: { k: 'radial', d: 0.5, x: 196, y: 80 } },
+  { n: 23, s: 147.1, e: 154.34, sk: 150, hud: 'solo', draw: s23, tin: { k: 'snow', d: 0.7 } },
+  { n: 24, s: 154.34, e: 162.63, sk: 160, hud: 'solo', draw: s24, tin: { k: 'whip', d: 0.4, dir: 1 } },
+  { n: 25, s: 162.63, e: 168.83, sk: 166, hud: 'solo', draw: s25 },
+  { n: 26, s: 168.83, e: 178.13, sk: 174, hud: 'link', draw: s26 },
+  { n: 27, s: 178.13, e: 185.39, sk: 181, hud: (t) => (t > 182.2 && t < 184.5 ? 'duo' : 'link'), draw: s27 },
+  { n: 28, s: 185.39, e: 189.52, sk: 187, hud: 'solo', draw: s28 },
+  { n: 29, s: 189.52, e: 193.65, sk: 192.5, hud: 'solo', draw: s29, tin: { k: 'radial', d: 0.5, x: 148, y: 104 } },
+  { n: 30, s: 193.65, e: 203.49, sk: 199, hud: 'solo', draw: s30, tin: { k: 'radial', d: 0.5, x: 160, y: 60 } },
+  { n: 31, s: 203.49, e: 218.3, sk: 217, hud: (t) => (t < 213.3 ? 'solo' : 'none'), grade2: 'warmnight', draw: s31, tin: { k: 'snow', d: 0.5 } },
+  { n: 32, s: 218.3, e: 220.57, sk: 219.5, hud: 'duo', draw: s32 },
+  { n: 32, s: 220.57, e: 222.63, sk: 221.5, hud: 'duo', draw: s32b, tin: { k: 'radial', d: 0.5, x: 200, y: 120 } },
+  { n: 33, s: 222.63, e: 227.8, sk: 226.5, hud: 'duo', grade2: 'spring', draw: s33, tin: { k: 'radial', d: 0.5, x: 160, y: 60 } },
+  ...['dusk', 'autumn', 'warmnight'].map((gname, k) => ({ n: 34, s: 227.8 + k * 1.378, e: 227.8 + (k + 1) * 1.378, sk: 228.4 + k * 1.378, hud: 'duo', grade2: gname, draw: (t) => s34(t, k, 227.8 + k * 1.378), tin: { k: 'whip', d: 0.35, dir: -1 } })),
+  { n: 35, s: 231.93, e: 235.03, sk: 233, hud: 'duo', grade2: 'warmnight', draw: s35, tin: { k: 'radial', d: 0.55, x: 160, y: 70 } },
+  { n: 36, s: 235.03, e: 239.19, sk: 237, hud: 'duo', draw: s36, tin: { k: 'snow', d: 0.5 } },
+  { n: 37, s: 239.19, e: 243.84, sk: 242, hud: 'duo', grade: 'spring', draw: s37, tin: { k: 'sweep', d: 0.6, dir: -1 } },
+  { n: 38, s: 243.84, e: 248.49, sk: 246, hud: 'duo', draw: s38, tin: { k: 'sweep', d: 0.55 } },
+  { n: 39, s: 248.49, e: 255.72, sk: 252, hud: 'duo', grade: 'spring', draw: s39, tin: { k: 'tilt', d: 0.55, dir: 1 } },
+  { n: 40, s: 255.72, e: 261.94, sk: 258, hud: 'duo', grade: 'spring', draw: s40, tin: { k: 'whip', d: 0.4, dir: 1 } },
+  { n: 41, s: 261.94, e: 265.56, sk: 263.5, hud: 'duo', grade: 'spring', draw: s41, tin: { k: 'whip', d: 0.4, dir: 1 } },
+  { n: 42, s: 265.56, e: 270.21, sk: 267, hud: 'duo', grade: 'spring', draw: s42 },
+  { n: 43, s: 270.21, e: 278.5, sk: 274, hud: 'duo', grade: 'spring', draw: s43, tin: { k: 'whip', d: 0.4, dir: 1 } },
+  { n: 44, s: 278.5, e: 282.1, sk: 280.5, hud: 'duo', grade: 'spring', draw: s44, tin: { k: 'radial', d: 0.5, x: 180, y: 120 } },
+  { n: 45, s: 282.1, e: 299.3, sk: 294, hud: (t) => (t > 298.6 ? 'none' : 'duo'), grade2: 'spring', draw: s45, tin: { k: 'radial', d: 0.5, x: 176, y: 40 } },
+];
+window.PLAN = SHOTS.slice(1).map((s) => +s.s.toFixed(3));
+window.SKETCH_TIMES = SHOTS.map((s) => s.sk);
+
+// ───────── HUD 与歌词框（最上层）─────────
+const GLYPHS = {};
+function buildGlyphs(family) {
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  for (const ch of new Set(Array.from(MV.lyricText() + '1P2P已离线重新连接中…CONTINUE?是0123456789加入周杰伦·像素古风MV双人模式'))) {
+    g.clearRect(0, 0, 32, 32); g.fillStyle = '#fff'; g.textBaseline = 'top'; g.font = `12px ${family}`; g.fillText(ch, 2, 2);
+    const adv = Math.round(g.measureText(ch).width), d = g.getImageData(0, 0, 32, 32).data, bits = [];
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (d[(y * 32 + x) * 4 + 3] > 127) bits.push([x - 2, y - 2]);
+    GLYPHS[ch] = { adv: Math.max(adv, 4), bits };
+  }
+}
+const textW = (s) => Array.from(s).reduce((a, ch) => a + (GLYPHS[ch] ? GLYPHS[ch].adv : 4), 0);
+function text(s, x, y, c, shadow) {
+  for (const ch of s) { const gph = GLYPHS[ch]; if (!gph) { x += 4; continue; } if (shadow !== undefined) for (const [gx, gy] of gph.bits) px(x + gx + 1, y + gy + 1, shadow); for (const [gx, gy] of gph.bits) px(x + gx, y + gy, c); x += gph.adv; }
+}
+function portrait(x, y, who) {
+  const S = 18, live = who !== 'off';
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const e = Math.min(i, j, S - 1 - i, S - 1 - j); if ((i === 0 || i === S - 1) && (j === 0 || j === S - 1)) continue; px(x + i, y + j, e === 0 ? 0 : e === 1 ? (live ? 22 : 26) : 2); }
+  const cx = x + 9, cy = y + 10, P = new Comp();
+  if (who === 'him') {
+    P.add(disc(cx, cy + 3, 4.2, 23)); P.add([[cx - 2, cy + 3, 0], [cx - 1, cy + 3, 0], [cx + 1, cy + 3, 0], [cx + 2, cy + 3, 0]]);
+    P.add(poly([[cx - 5, cy], [cx - 3, cy], [cx - 3, cy + 6], [cx - 5, cy + 7]], 20)); P.add(poly([[cx + 3, cy], [cx + 5, cy], [cx + 5, cy + 7], [cx + 3, cy + 6]], 20));
+    P.add(poly([[cx - 8, cy], [cx, cy - 7], [cx + 8, cy], [cx + 7, cy + 1], [cx - 7, cy + 1]], (x2) => (x2 > cx + 2 ? 46 : 45)));
+    P.add([[cx - 3, cy - 4, 10], [cx - 2, cy - 5, 10], [cx + 7, cy + 1, 22], [cx + 7, cy + 2, 22], [cx + 7, cy + 3, 41]]);
+  } else {
+    const on = who === 'her';
+    P.add(poly([[cx - 6, cy - 6], [cx + 6, cy - 6], [cx + 7, cy + 8], [cx - 7, cy + 8]], (x2) => (x2 > cx + 5 ? 27 : 9)));
+    P.add(poly([[cx - 4, cy - 2], [cx + 4, cy - 2], [cx + 4, cy + 3], [cx + 2, cy + 5], [cx - 2, cy + 5], [cx - 4, cy + 3]], on ? 23 : 10));
+    P.add([[cx - 2, cy + 1, on ? 33 : 26], [cx + 2, cy + 1, on ? 33 : 26], [cx - 4, cy - 2, 9], [cx - 3, cy - 2, 9], [cx + 3, cy - 2, 9], [cx + 4, cy - 2, 9], [cx + 5, cy - 6, on ? 22 : 26], [cx + 6, cy - 5, on ? 22 : 26], [cx + 7, cy - 4, on ? 41 : 26]]);
+  }
+  P.blit();
+}
+function drawUI(t, shot) {
+  BU.fill(CLEAR); CUR = BU; CAMX = CAMY = 0;
+  const hud = shot ? (typeof shot.hud === 'function' ? shot.hud(t) : shot.hud) : 'solo';
+  if (hud !== 'none') {
+    portrait(6, 5, 'him'); text('1P', 28, 6, 10, 0);
+    const her = hud === 'duo' ? 'her' : 'off';
+    portrait(LW - 24, 5, her);
+    text('2P', LW - 28 - textW('2P'), 6, her === 'her' ? 10 : 27, 0);
+    if (hud === 'solo' && F12(t) % 12 < 9) text('已离线', LW - 28 - textW('已离线'), 18, 26, 0);
+    if (hud === 'link') text('重新连接中…', LW - 28 - textW('重新连接中…'), 18, F12(t) % 6 < 3 ? 27 : 26, 0);
+  }
+  const L = MV.lyricAt(t, { per: 0.16, pop: 1 / 60, tail: 0.3, gap: 0 });
+  if (!L) return;
+  const tw = textW(L.text), bw = tw + 30, bx = Math.round((LW - bw) / 2), by = 156, bh = 18;
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { if ((i === 0 || i === bw - 1) && (j === 0 || j === bh - 1)) continue; const e = Math.min(i, j, bw - 1 - i, bh - 1 - j); px(bx + i, by + j, e === 0 ? 0 : e === 1 ? 30 : 29); }
+  const nx = bx + 7, ny = by + 5;
+  for (const [x, y, c] of [[2, 0, 15], [2, 1, 15], [2, 2, 15], [2, 3, 15], [3, 0, 15], [4, 1, 15], [0, 4, 14], [1, 4, 14], [2, 4, 14], [0, 5, 14], [1, 5, 14]]) px(nx + x, ny + y, c);
+  let x = bx + 18;
+  for (const c of L.chars) { if (c.u <= 0) break; text(c.ch, x, by + 3, 31); x += GLYPHS[c.ch] ? GLYPHS[c.ch].adv : 4; }
+}
+
+
+// ───────── 转场层：两个镜头在转场那几拍一起画，按像素合成（每个像素要么是 A、要么是 B，带各自的调色板）─────────
+// 镜头的 tin = { k: 种类, d: 时长, x, y, dir }：从上一个镜头接进来，落点就是这个镜头的起点（都放在拍上）
+const PALS = Object.keys(RGBS), PID = (n) => PALS.indexOf(n || 'night');
+const TA = new Uint8Array(NPX), TB = new Uint8Array(NPX), PA = new Uint8Array(NPX), PB = new Uint8Array(NPX), OUTP = new Uint8Array(NPX);
+function renderShot(sh, t, out, pout) {
+  CUR = BF; CAMX = CAMY = 0; BF.fill(0); MASK.fill(0);
+  sh.draw(t);
+  CUR = BF; CAMX = CAMY = 0;
+  const g1 = PID(typeof sh.grade === 'function' ? sh.grade(t) : sh.grade), g2v = typeof sh.grade2 === 'function' ? sh.grade2(t) : sh.grade2, g2 = g2v ? PID(g2v) : g1;
+  for (let i = 0; i < NPX; i++) { out[i] = BF[i]; pout[i] = MASK[i] ? g2 : g1; }
+}
+const ezio = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+function combine(tin, u) {                               // TA/PA = 上一个镜头，TB/PB = 这一个，结果写进 BF/OUTP
+  const k = tin.k, maxd = Math.hypot(LW, LH);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+    const i = y * LW + x, b = bt(x, y);
+    let useB = false, c = -1, pid = 0;
+    if (k === 'radial') { const d = Math.hypot(x - (tin.x ?? 160), y - (tin.y ?? 90)) / maxd * 1.6; useB = d < u * 1.25 - b * 0.25; }
+    else if (k === 'diamond') {
+      const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), ccx = gx * CELL + CELL / 2, ccy = gy * CELL + CELL / 2;
+      const dn = Math.hypot(ccx - (tin.x ?? 160), ccy - (tin.y ?? 90)) / maxd, uu = clamp(u * 1.6 - dn * 0.6), m = (Math.abs(x + 0.5 - ccx) + Math.abs(y + 0.5 - ccy)) / CELL;
+      if (m < uu - 0.06) useB = true; else if (m < uu && uu > 0 && uu < 1) c = 10;
+    }
+    else if (k === 'sweep') {                           // 一阵风雪从左往右扫过：雪带后面就是 B
+      const dir = tin.dir || 1, X = dir > 0 ? x : LW - 1 - x, front = u * (LW + 60) - 30 + Math.sin(y * 0.15) * 6;
+      if (X < front - 14) useB = true; else if (X < front) c = b < 0.55 ? (b < 0.25 ? 10 : 9) : -1;
+      if (c === -1 && X < front) useB = X < front - 7;
+    }
+    else if (k === 'snow') {                            // 雪扑满画面：A 一格格变白，白到最满时换成 B，再一格格退
+      useB = u >= 0.5; const w = 1 - Math.abs(u - 0.5) * 2; if (b < w * 1.05) c = b < w * 0.6 ? 10 : 9;
+    }
+    else if (k === 'whip' || k === 'tilt') {            // 甩镜 / 摇镜：A 推出去，B 跟着进来，中间几帧带拖影
+      const dir = tin.dir || 1, sh = Math.round(u * (k === 'whip' ? LW : LH));
+      if (k === 'whip') { const ax = dir > 0 ? x + sh : x - sh; if (ax >= 0 && ax < LW) { BF[i] = TA[y * LW + ax]; OUTP[i] = PA[y * LW + ax]; } else { const bx = dir > 0 ? ax - LW : ax + LW; BF[i] = TB[y * LW + bx]; OUTP[i] = PB[y * LW + bx]; } }
+      else { const ay = dir > 0 ? y + sh : y - sh; if (ay >= 0 && ay < LH) { BF[i] = TA[ay * LW + x]; OUTP[i] = PA[ay * LW + x]; } else { const by = dir > 0 ? ay - LH : ay + LH; BF[i] = TB[by * LW + x]; OUTP[i] = PB[by * LW + x]; } }
+      continue;
+    }
+    if (c >= 0) { BF[i] = c; OUTP[i] = 0; }
+    else if (useB) { BF[i] = TB[i]; OUTP[i] = PB[i]; }
+    else { BF[i] = TA[i]; OUTP[i] = PA[i]; }
+  }
+  if (k === 'whip' || k === 'tilt') {                   // 拖影：快的那几帧，每个像素拖一格
+    const v = Math.sin(u * Math.PI); if (v > 0.5) for (let y = 0; y < LH; y++) for (let x = LW - 1; x > 0; x--) if (bt(x, y) < (v - 0.5)) { const i = y * LW + x, j = k === 'whip' ? i - 1 : (y > 0 ? i - LW : i); BF[i] = BF[j]; OUTP[i] = OUTP[j]; }
+  }
+}
+
+// ───────── 封面：片中第 37 镜那一刻（现在的石台，满月下两人隔桌碰杯，1P、2P 都亮）+ 像素标题 ─────────
+function coverScene(t) {
+  terrace(t, { him: true, pose: 2, her: 'solid', herPose: 2, phase: 1, mx: 290, my: 34, mr: 13, cups: [null, null], jug: true, notches: 1, snowAmt: 0.9 });
+  heart(192, 100, 22);
+}
+function bigGlyphs(str, cx, y, sc, c, shadow) {          // 12px 像素字按整数倍放大：一格变 sc×sc，外面描一圈墨色，右下垫一层朱红
+  const w = textW(str) * sc; let x = Math.round(cx - w / 2);
+  const cells = [];
+  for (const ch of str) { const g2 = GLYPHS[ch]; if (g2) for (const [gx, gy] of g2.bits) cells.push([x + gx * sc, y + gy * sc]); x += (g2 ? g2.adv : 4) * sc; }
+  if (shadow !== undefined) for (const [X, Y] of cells) for (let j = -1; j <= sc; j++) for (let i = -1; i <= sc; i++) px(X + i + 2, Y + j + 2, shadow);
+  for (const [X, Y] of cells) for (let j = -1; j <= sc; j++) for (let i = -1; i <= sc; i++) px(X + i, Y + j, 0);
+  for (const [X, Y] of cells) for (let j = 0; j < sc; j++) for (let i = 0; i < sc; i++) px(X + i, Y + j, c);
+}
+function coverUI() {
+  BU.fill(CLEAR); CUR = BU; CAMX = CAMY = 0;
+  const cx = CROPX + VW / 2;
+  bigGlyphs('发如雪', cx, 8, 3, 10);
+  for (let i = -46; i <= 46; i++) { px(cx + i, 46, 22); px(cx + i, 47, 41); }   // 标题下一道朱红
+  const sub = '周杰伦 · 像素古风 MV', sw = textW(sub);
+  text(sub, Math.round(cx - sw / 2), 51, 10, 0);
+  const tag = '双人模式', tw = textW(tag);
+  text('1P', Math.round(cx - tw / 2) - 22, 66, 10, 0); heart(Math.round(cx - tw / 2) - 6, 71, 22);
+  text(tag, Math.round(cx - tw / 2), 66, 16, 0); heart(Math.round(cx + tw / 2) + 6, 71, 22); text('2P', Math.round(cx + tw / 2) + 12, 66, 10, 0);
+}
+
+// ───────── 上屏 ─────────
+const sceneCv = document.createElement('canvas'); sceneCv.width = LW; sceneCv.height = LH;
+const sctx = sceneCv.getContext('2d'), SIMG = sctx.createImageData(LW, LH);
+const uiCv = document.createElement('canvas'); uiCv.width = LW; uiCv.height = LH;
+const uctx = uiCv.getContext('2d'), UIMG = uctx.createImageData(LW, LH);
+function toImage(buf, img, rgb, rgb2) {
+  const d = img.data;
+  for (let i = 0; i < NPX; i++) { const c = buf[i]; if (c === CLEAR) { d[i * 4 + 3] = 0; continue; } const v = (rgb2 && MASK[i] ? rgb2 : rgb)[c] || BASE[0]; d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; }
+}
+function toImagePID(buf, img) { const d = img.data; for (let i = 0; i < NPX; i++) { const v = RGBS[PALS[OUTP[i]]][buf[i]] || BASE[0]; d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; } }
+const shotAt = (t) => SHOTS.find((s) => t >= s.s && t < s.e) || SHOTS[SHOTS.length - 1];
+MV.page({
+  W, H, fps: FPS, duration: DURATION,
+  draw: (g, t) => {
+    if (COVER) { CUR = BF; CAMX = CAMY = 0; BF.fill(0); MASK.fill(0); OUTP.fill(0); coverScene(182.6); CAMX = CAMY = 0; toImagePID(BF, SIMG); sctx.putImageData(SIMG, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(sceneCv, CROPX, 0, VW, LH, 0, 0, W, H); return; }
+    const idx = SHOTS.indexOf(shotAt(t)), cur = SHOTS[idx], nx = SHOTS[idx + 1];
+    if (nx && nx.tin && t >= nx.s - nx.tin.d) {
+      renderShot(cur, t, TA, PA); renderShot(nx, t, TB, PB);
+      combine(nx.tin, ezio(span(t, nx.s - nx.tin.d, nx.s)));
+    } else { renderShot(cur, t, TA, OUTP); BF.set(TA); }
+    toImagePID(BF, SIMG); sctx.putImageData(SIMG, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(sceneCv, 0, 0, W, H);
+  },
+  overlay: (g, t) => { if (COVER) { coverUI(); toImage(BU, UIMG, RGBS.night); uctx.putImageData(UIMG, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(uiCv, CROPX, 0, VW, LH, 0, 0, W, H); return; } const i0 = SHOTS.indexOf(shotAt(t)), nx = SHOTS[i0 + 1]; drawUI(t, nx && nx.tin && t >= nx.s - nx.tin.d * 0.5 ? nx : shotAt(t)); toImage(BU, UIMG, RGBS.night); uctx.putImageData(UIMG, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(uiCv, 0, 0, W, H); },
+  ready: async () => {
+    let family = '"PixelZH"';
+    try { const ff = new FontFace('PixelZH', `url(${FONT_URL})`); await ff.load(); document.fonts.add(ff); }
+    catch (e) { MV.fail(`像素字体没加载上：${FONT_URL}（${e && e.message || e}）`); family = '"PingFang SC",sans-serif'; }
+    buildGlyphs(family);
+  },
+});
+})();
+</script></body></html>
