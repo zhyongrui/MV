@@ -40,6 +40,11 @@ projects/**/*.aac
 # 例外：工程里用到的短视频片段要进版本库
 !projects/*/mv/assets/**/*.mp4
 
+# 已选定的跨项目风格参考视频由 Git LFS 同步
+!projects/storybook/yard-reference/reference/*.mp4
+!projects/ink-wash/bengbengda-reference/reference/*.mp4
+!projects/ink-wash/qianli-mingyue-reference/reference/*.mp4
+
 # 封面 4K 原图可由 cover.html 重新导出
 projects/*/cover/*_4K.png
 

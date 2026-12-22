@@ -7,7 +7,7 @@
 做法、踩过的坑和每段交付前的自查清单见 [docs/制作经验.md](docs/制作经验.md)，每个项目做完都回来更新。
 新片策划与提示词见 [MV 创作手册](docs/mv-creation/README.md)：含六步流程、截图提示词卡片和可复制的项目模板。
 代码动画 MV 的 skill 已收录在 [skills/music-mv/SKILL.md](skills/music-mv/SKILL.md)，来源为 [Win-Hao/music-mv](https://github.com/Win-Hao/music-mv)，版本与使用方式见 [来源说明](skills/music-mv/UPSTREAM.md)。
-发布到 public 的 `MV` 仓库时，提交代码、分镜、配置和必要的工程素材；原始音频、来源素材库和参考视频留在本地并由 `.gitignore` 排除。项目 README 仍记录素材来源和使用范围。
+发布到 public 的 `MV` 仓库时，提交代码、分镜、配置和必要的工程素材；原始音频和大多数来源素材库、参考视频留在本地并由 `.gitignore` 排除。已经选定为跨项目风格参考的少量视频可以按项目说明加入 Git LFS。项目 README 仍记录素材来源和使用范围。
 
 可复用的外部工具和 agent skill 集中放在 [外部项目索引](external/README.md)，机器可检索的项目记录在 [external/catalog.yaml](external/catalog.yaml)。开始新的动画或视觉项目时，先按标签和用途查这个索引。
 
@@ -20,7 +20,7 @@
 | [projects/unassigned/daoxiang](projects/unassigned/daoxiang/) | 周杰伦《稻香》（角色与制作路线待定） | 原始音频与 LRC 已整理，待校对和策划 |
 | [projects/pixel/leihai](projects/pixel/leihai/) | 许茹芸《泪海》× C 罗国家队旅程 | 参考片、分析与历史资料已整理，故事方案待讨论 |
 | [projects/storybook/yard-reference](projects/storybook/yard-reference/) | 绘本／毛毡公仔风格参考 | 《我想有个小院子》视频，供后续绘本叙事和暖色生活场景参考 |
-| [projects/ink-wash/qianli-mingyue-reference](projects/ink-wash/qianli-mingyue-reference/) | 中国水墨长卷风格参考 | 《八千里路明月照_水墨版》视频，供后续水墨山水和国风叙事参考 |
+| [projects/ink-wash](projects/ink-wash/) | 中国水墨长卷和国风绘本风格参考 | 《八千里路明月照_水墨版》和《蹦蹦哒》两个参考项目 |
 | [projects/ink-wash/bengbengda-reference](projects/ink-wash/bengbengda-reference/) | 水墨绘本／国风奇趣动画参考 | 《蹦蹦哒》视频，供后续水墨绘本、动物拟人和古镇横向叙事参考 |
 
 ## 目录约定
