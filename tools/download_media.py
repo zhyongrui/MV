@@ -42,8 +42,7 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     items = manifest["files"]
     if args.project:
-        prefix = f"projects/{args.project}/"
-        items = [item for item in items if item["path"].startswith(prefix)]
+        items = [item for item in items if args.project in Path(item["path"]).parts]
         if not items:
             print(f"No media entries for project: {args.project}", file=sys.stderr)
             return 1

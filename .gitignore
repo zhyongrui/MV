@@ -11,8 +11,8 @@ node_modules/
 **/papercraft-mv/renders*/
 **/papercraft-mv/review*/
 external/papercraft/
-projects/leihai/styles/pixel/pixel-mv/review-frames/
-projects/leihai/styles/pixel/pixel-mv/full-frames/
+projects/pixel/leihai/pixel-mv/review-frames/
+projects/pixel/leihai/pixel-mv/full-frames/
 
 # 各项目的原始素材：整理后的副本放在项目的 mv/assets/ 里，这里只留说明与来源记录
 projects/**/sources/**/*.png
@@ -49,21 +49,21 @@ projects/**/*.aac
 projects/*/cover/*_4K.png
 
 # 园游会：用户提供的原始音频随项目同步，由 Git LFS 管理
-!projects/yuanyouhui/audio/**/*.mp3
+!projects/papercraft/yuanyouhui/audio/**/*.mp3
 
 # 发如雪：完整素材库随项目同步，二进制文件由 Git LFS 管理
-!projects/faruxue/sources/**/*.png
-!projects/faruxue/sources/**/*.jpg
-!projects/faruxue/sources/**/*.jpeg
-!projects/faruxue/sources/**/*.webp
-!projects/faruxue/reference/official_pv/**/*.mp4
-!projects/faruxue/audio/**/*.mp3
+!projects/pixel/faruxue/sources/**/*.png
+!projects/pixel/faruxue/sources/**/*.jpg
+!projects/pixel/faruxue/sources/**/*.jpeg
+!projects/pixel/faruxue/sources/**/*.webp
+!projects/pixel/faruxue/reference/official_pv/**/*.mp4
+!projects/pixel/faruxue/audio/**/*.mp3
 
 # 晴天：用户提供的原始音频，是否提交按项目决定
-!projects/qingtian/audio/**/*.mp3
+!projects/unassigned/qingtian/audio/**/*.mp3
 
 # 稻香：用户提供的原始音频随项目同步，由 Git LFS 管理
-!projects/daoxiang/audio/**/*.mp3
+!projects/unassigned/daoxiang/audio/**/*.mp3
 
 # 所有项目：歌曲音频和参考视频随项目同步，由 Git LFS 管理
 !projects/**/audio/**/*.mp3
@@ -75,10 +75,10 @@ projects/*/cover/*_4K.png
 !projects/**/reference/**/*.mov
 
 # 发如雪：新增像素风参考片放外部媒体服务器，不进 GitHub
-projects/faruxue/reference/style_ref/*.mp4
-projects/faruxue/reference/style_ref/*.mov
+projects/pixel/faruxue/reference/style_ref/*.mp4
+projects/pixel/faruxue/reference/style_ref/*.mov
 
 # 泪海：足球素材不进版本库；歌曲音频仍按上面的规则同步
-projects/leihai/reference/**/*.mp4
-projects/leihai/reference/**/*.mov
+projects/pixel/leihai/reference/**/*.mp4
+projects/pixel/leihai/reference/**/*.mov
 

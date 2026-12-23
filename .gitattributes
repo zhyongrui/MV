@@ -10,4 +10,4 @@
 *.aac filter=lfs diff=lfs merge=lfs -text
 *.mov filter=lfs diff=lfs merge=lfs -text
 skills/music-mv/docs/*.gif filter=lfs diff=lfs merge=lfs -text
-projects/leihai/reference/*.m4a filter=lfs diff=lfs merge=lfs -text
+projects/pixel/leihai/reference/*.m4a filter=lfs diff=lfs merge=lfs -text

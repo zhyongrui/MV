@@ -1,0 +1,15 @@
+{
+  "name": "qingtian-mv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node tools/render.mjs",
+    "audit": "node tools/audit.mjs",
+    "review": "node tools/review.mjs",
+    "cover": "node tools/cover.mjs",
+    "sheet": "node tools/sheet.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.18.1"
+  }
+}

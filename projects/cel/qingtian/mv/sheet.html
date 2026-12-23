@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>角色设定图</title><body style="margin:0"><script src="src/core.js"></script><script src="src/figure.js"></script><script>
+const c=cv(),g=c.getContext('2d');document.body.append(c);
+window.sheet=(kind)=>{g.setTransform(1,0,0,1,0,0);g.fillStyle='#DDE6F2';g.fillRect(0,0,W,H);DBG.sil=kind==='sil'?1:0;
+ if(kind==='turn'||kind==='sil'){[['kong',300,0],['ayaka',300,1]].forEach(([l,_,r])=>[0,40,74,90,135,180,-74].forEach((y,i)=>person(g,{x:150+i*270,y:520+r*530,h:470,yaw:y,look:LOOK[l],pose:STAND(LOOK[l].b),t:1})));}
+ if(kind==='face'){[['kong',0],['ayaka',1]].forEach(([l,r])=>[[0,{}],[40,{mouth:'smile',blush:.6}],[80,{mouth:'soft'}],[-45,{mouth:'sad',brow:1,wet:1}],[25,{smile:1,mouth:'laugh'}]].forEach(([y,ex],i)=>person(g,{x:200+i*380,y:(r?2060:1500)-r*0,h:1500,yaw:y,look:LOOK[l],pose:STAND(LOOK[l].b),ex,t:1})));}
+ if(kind==='run'){for(let i=0;i<8;i++){person(g,{x:130+i*235,y:360,h:320,yaw:74,look:LOOK.kong,pose:gait(i*.165,'teen',1),t:1,wx:-.6});person(g,{x:130+i*235,y:710,h:320,yaw:74,look:LOOK.ayaka,pose:gait(i*.1,'girl',0),t:1,wx:-.3});person(g,{x:130+i*235,y:1050,h:300,yaw:i%2?180:0,look:i<4?LOOK.now:LOOK.kidA,pose:gait(i*.1,LOOK[i<4?'now':'kidA'].b,0),t:1});}}
+ return c.toDataURL('image/png')};window.ready=true;</script>

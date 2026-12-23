@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>封面</title><body style="margin:0"><script>window.SS=2</script><script src="../mv/src/core.js"></script><script src="../mv/src/figure.js"></script><script src="../mv/src/world.js"></script><script>
+// 两张封面各自构图。先以 1920×1080 / 1440×1080 的坐标排版，并以 SS=2 直接按 3840×2160 / 2880×2160 绘制
+let SHOT={id:'cover',sk:'cover'};
+function title(g,x,y,fs,vert){const f=`900 ${fs}px "Songti SC","STSong",serif`;g.font=f;g.textBaseline='middle';g.textAlign='center';['晴','天'].forEach((c,i)=>{const X=vert?x:x+(i-.5)*fs*1.12,Y=vert?y+(i-.5)*fs*1.06:y;g.lineJoin='round';g.strokeStyle='rgba(31,78,150,.9)';g.lineWidth=fs*.075;g.strokeText(c,X,Y+fs*.018);g.strokeStyle='#FFFFFF';g.lineWidth=fs*.035;g.strokeText(c,X,Y);g.fillStyle='#FFFDF2';g.fillText(c,X,Y)})}
+// 场景函数以 1920×1080 为基准；4:3 时在同一逻辑画布里取中间 1440 宽来构图（人物、标题、花全部另排）
+window.cover=(kind)=>{const wide=kind==='16x9',c=cv(),g=c.getContext('2d'),t=3.2,wx={p:'sun',wind:.7};
+ const amb=[PAL.sun.amb[0],.05],rim=[.8,-.8,PAL.sun.rim[0],.9],base={t,wx:.7,windAt:q=>.7+.1*Math.sin(q*3),amb,rim};
+ if(wide){SHOT.sk='c7';const cam={x:-330,y:-395,z:1.5};SC.hill.bg(g,cam,t,wx);SC.hill.tree(g,t,{...wx},-1210);layerT(g,cam,1);swingDraw(g,-880,-640,.1);
+  person(g,{...base,x:-66,y:0,h:600,yaw:-28,look:LOOK.kong,pose:{...STAND('teen'),lean:-.02,hy:-.1,hp:-.1,L:{to:[.13,-.63,.215],g:'grip'},R:{to:[.2,-.7,-.21],g:'open'},l:LEG(.05),r:LEG(-.05)},front:['L','R'],ex:{mouth:'smile',blush:.5,gx:-.3},prop:(q,J,s)=>{if(s==='hand'){const p=J.handW('L');umbrella(q,p[0],p[1],600,.05,1)}}});
+  layerT(g,cam,1);for(const[x,y,s,k]of[[-760,-30,120,'yellow'],[-655,10,90,'yellow'],[-850,20,84,'puff'],[-560,20,70,'yellow'],[230,30,86,'yellow'],[-690,30,60,'yellow']])dandelion(g,x,y,s,k,.12);
+  for(let i=0;i<16;i++)seed(g,i%4?-560+h1(i)*330:170+h1(i)*110,-620+h1(i*3)*420,16+h1(i*7)*14,.3+h1(i*5)*.5);g.setTransform(SS,0,0,SS,0,0);title(g,610,400,330,0)}
+ else{SHOT.sk='c3';const cam={x:-14,y:-515,z:1.4};SC.hill.bg(g,cam,t,wx);layerT(g,cam,1);
+  person(g,{...base,x:112,y:10,h:540,yaw:-24,look:LOOK.ayaka,pose:{...STAND('girl'),hr:-.05,hy:.1,hp:-.02,R:ARM(.25,.1,.5),L:ARM(.2,.12,.4)},ex:{mouth:'smile',blush:.6}});
+  person(g,{...base,wx:.1,windAt:()=>.1,x:-104,y:10,h:572,yaw:26,look:LOOK.kong,pose:{...STAND('teen'),hr:.04,hy:-.12,hp:-.03,L:{to:[.15,-.64,.2],g:'grip'},R:ARM(.1,.12,.3)},front:['L'],ex:{mouth:'laugh',mo:.6,blush:.5},prop:(q,J,s)=>{if(s==='hand'){const p=J.handW('L');umbrella(q,p[0],p[1],600,.0,1,{low:.05})}}});
+  layerT(g,cam,1);for(const[x,y,s]of[[-390,-160,120],[-320,-140,86],[340,-165,112],[420,-150,90],[285,-138,74]])dandelion(g,x,y,s,'yellow',.1);
+  for(let i=0;i<14;i++)seed(g,-430+h1(i+4)*860,-700+h1(i*3)*380,14+h1(i*7)*12,.3+h1(i*5)*.5);g.setTransform(SS,0,0,SS,0,0);title(g,960,165,200,0)}
+ const w=wide?3840:2880,o=document.createElement('canvas');o.width=w;o.height=2160;const s=c.width/1920,sw=(wide?1920:1440)*s;o.getContext('2d').drawImage(c,(c.width-sw)/2,0,sw,c.height,0,0,w,2160);return o.toDataURL('image/png')};
+window.ready=true;</script>
