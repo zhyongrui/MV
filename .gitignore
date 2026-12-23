@@ -74,6 +74,10 @@ projects/*/cover/*_4K.png
 !projects/**/reference/**/*.mp4
 !projects/**/reference/**/*.mov
 
+# 发如雪：新增像素风参考片放外部媒体服务器，不进 GitHub
+projects/faruxue/reference/style_ref/*.mp4
+projects/faruxue/reference/style_ref/*.mov
+
 # 泪海：足球素材不进版本库；歌曲音频仍按上面的规则同步
 projects/leihai/reference/**/*.mp4
 projects/leihai/reference/**/*.mov

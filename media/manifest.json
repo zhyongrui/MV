@@ -1,6 +1,6 @@
 {
   "base_url": "https://101.42.37.194/ecyyymv-media/",
-  "generated_from_commit": "53b96666abc8e04f467b96b5f1d07c627f5b3dfa",
+  "generated_from_commit": "working-tree-update",
   "files": [
     {
       "path": "projects/cinematic-3d/resilient-reference/reference/常常觉得自己不够坚韧.mp4",
@@ -57,10 +57,28 @@
       "sha256": "206d4e2e3d65f578cefc41ecfadc7d1f0310271d7965fe6b3aa05892369868e8"
     },
     {
+      "path": "projects/faruxue/reference/style_ref/发如雪_去愚.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/faruxue/reference/style_ref/发如雪_去愚.mp4",
+      "size": 48696730,
+      "sha256": "ec9d53a3a799cab016f5a4e8279d6f82d8af7d5fd84eb20222af747fe42167e0"
+    },
+    {
       "path": "projects/faruxue/reference/style_ref/发如雪_周杰伦.mp4",
       "url": "https://101.42.37.194/ecyyymv-media/faruxue/reference/style_ref/发如雪_周杰伦.mp4",
       "size": 48696730,
       "sha256": "ec9d53a3a799cab016f5a4e8279d6f82d8af7d5fd84eb20222af747fe42167e0"
+    },
+    {
+      "path": "projects/faruxue/reference/style_ref/发如雪_缘字诀.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/faruxue/reference/style_ref/发如雪_缘字诀.mp4",
+      "size": 32138407,
+      "sha256": "45adf0cce3bc479949ad4d2db96904903463d6bf443d768f99c368f5a79499fe"
+    },
+    {
+      "path": "projects/faruxue/reference/style_ref/这个冬天慢点冷吧.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/faruxue/reference/style_ref/这个冬天慢点冷吧.mp4",
+      "size": 7389475,
+      "sha256": "23501ea257ba374358978fc80218d5a0709b7f515955b27c8dd281060b66b2b9"
     },
     {
       "path": "projects/ink-wash/bengbengda-reference/reference/蹦蹦哒.mp4",
