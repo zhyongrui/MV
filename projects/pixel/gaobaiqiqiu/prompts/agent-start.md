@@ -18,16 +18,14 @@ git pull --ff-only origin main
 - `projects/pixel/gaobaiqiqiu/audio/告白气球-周杰伦#1PUQv.mp3`
 - `projects/pixel/gaobaiqiqiu/audio/告白气球-周杰伦.lrc`
 
-不要直接跳到整片渲染。按顺序完成：
+完整的制作要求、封面规格和执行顺序都写在 `projects/pixel/gaobaiqiqiu/prompts/mv-director-pixel-rpg.md`，请先读完再执行，不要在聊天中重复这份长提示词。
 
-1. 运行 `python -I external/mv-director/scripts/doctor.py` 并报告环境缺项。
-2. 读取 `mv-director/SKILL.md` 和 `mv-director/references/接画风.md`。
-3. 获取并读取 Lemo-Opuscar 的 `styles/pixel-rpg/STYLE.md`、`DEMO.md`、`style.json` 和示例源码；只借画法，不复制示例角色或构图。
-4. 初始化项目，完成 `song.json`、`song.md`、`songmap.png`、`plan.md` 和 `cues.json`。
-5. 先输出角色设定、关键静帧和两张封面：`cover/告白气球_封面_16x9.png`（1920×1080）以及 `cover/告白气球_封面_4x3.png`（1600×1200）。
-6. 运行 cue lint，输出逐句静帧和每小节静帧，修复所有 `✗`。
-7. 渲染约 30 秒草稿，运行 `check.py --draft`，根据审片结果修改。
-8. 通过草稿审片后才渲染完整版，运行最终 `check.py`，并把过程写入 `NOTES.md`。
+执行规则：
 
-画面必须全部用 Canvas 代码绘制，不使用生图、照片、网图或外部视频。每个阶段完成后先汇报产物、检查结果和下一步，不要在没有检查的情况下继续整片渲染。
+- 发现 Python、ffmpeg、Playwright、Demucs、对齐模型或其他依赖缺失时，自动安装或补齐并记录结果，不要等待用户处理。
+- 读取 `mv-director` 流程文档和 Lemo-Opuscar `pixel-rpg` 风格说明，只借画法，不复制示例角色、场景或构图。
+- 依次完成音乐分析、逐字对齐、分镜、cue lint、角色设定、关键静帧、两张封面、逐句静帧、每小节静帧、30 秒草稿、完整版 MV 和最终 `check.py`。
+- 草稿默认视为通过，除非出现阻断性错误；不要停下来等待用户确认，继续完成整只 MV 和两张封面。
+- 画面必须全部用 Canvas 代码绘制，不使用生图、照片、网图或外部视频。
+- 每个阶段把产物和检查结果写入项目文件；只有遇到无法自动修复的阻断性错误才暂停并汇报。
 
