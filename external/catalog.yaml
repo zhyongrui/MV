@@ -73,3 +73,44 @@ projects:
       - Read SKILL.md and the referenced engine docs before copying any engine files into a song style variant.
       - The repository has no root LICENSE file at this pinned commit; confirm reuse rights before redistributing engine code.
       - Keep project-specific work under projects/<style>/<song>/ and leave this upstream checkout clean.
+  - id: mv-director
+    name: Yari-tuber/mv-director
+    local_path: external/mv-director
+    source_url: https://github.com/Yari-tuber/mv-director
+    branch: main
+    upstream_commit: 79af43a6edf81b3cc6e5107a55b14bab1555e32e
+    retrieved_at: 2026-12-24T14:34:57Z
+    skill_path: external/mv-director/SKILL.md
+    license: MIT
+    used_by: []
+    tags:
+      - mv-director
+      - code-animation
+      - music-video
+      - lyric-video
+      - beat-sync
+      - forced-alignment
+      - canvas
+      - html
+    suitable_for:
+      - code-drawn music videos with beat and bar synchronization
+      - lyric videos that need forced word-level timing
+      - workflows with cue linting, line-by-line stills, draft review, and measurable delivery checks
+      - short MV segments rendered from HTML Canvas at 1080p and 60 fps
+    entrypoints:
+      skill: external/mv-director/SKILL.md
+      setup: external/mv-director/references/安装.md
+      lyric_analysis: external/mv-director/references/读懂歌词.md
+      cue_format: external/mv-director/references/卡点表.md
+      initializer: external/mv-director/scripts/new_project.py
+      listener: external/mv-director/scripts/listen.py
+      renderer: external/mv-director/scripts/render.py
+      checker: external/mv-director/scripts/check.py
+      cue_linter: external/mv-director/scripts/cue_lint.py
+      runtime: external/mv-director/runtime/mv.js
+      template: external/mv-director/template/
+    integration:
+      - Read SKILL.md and the referenced workflow docs before adapting the process to a song project.
+      - Use it as the beat-sync and measurable review workflow; it complements paper-lyric-mv rather than replacing it.
+      - Copy only the needed runtime, template, and scripts into a project under projects/<style>/<song>/; keep this upstream checkout clean.
+      - The upstream repository is MIT; preserve its LICENSE and record any borrowed fonts or reference code in the project NOTES.md.

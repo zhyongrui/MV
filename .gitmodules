@@ -4,3 +4,7 @@
 [submodule "external/paper-lyric-mv"]
 	path = external/paper-lyric-mv
 	url = https://github.com/YT-smart/paper-lyric-mv.git
+[submodule "external/mv-director"]
+	path = external/mv-director
+	url = https://github.com/Yari-tuber/mv-director.git
+	branch = main
