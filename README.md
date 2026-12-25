@@ -21,6 +21,7 @@
 | [projects/unassigned/daoxiang](projects/unassigned/daoxiang/) | 周杰伦《稻香》（角色与制作路线待定） | 原始音频与 LRC 已整理，待校对和策划 |
 | [projects/cel/qingtian](projects/cel/qingtian/) | 周杰伦《晴天》× 原神校园 AU | 赛璐璐代码动画第一版已完成；逐帧审片找出 37 处问题，其中 6 处优先修复 |
 | [projects/pixel/leihai](projects/pixel/leihai/) | 许茹芸《泪海》× C 罗国家队旅程 | 参考片、分析与历史资料已整理，故事方案待讨论 |
+| [projects/genshin](projects/genshin/) | 原神风格参考集合 | 当前只登记用户提供的一支参考视频 |
 | [projects/storybook/yard-reference](projects/storybook/yard-reference/) | 绘本／毛毡公仔风格参考 | 《我想有个小院子》视频，供后续绘本叙事和暖色生活场景参考 |
 | [projects/ink-wash](projects/ink-wash/) | 中国水墨长卷和国风绘本风格参考 | 《八千里路明月照_水墨版》和《蹦蹦哒》两个参考项目 |
 | [projects/ink-wash/bengbengda-reference](projects/ink-wash/bengbengda-reference/) | 水墨绘本／国风奇趣动画参考 | 《蹦蹦哒》视频，供后续水墨绘本、动物拟人和古镇横向叙事参考 |

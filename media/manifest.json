@@ -57,26 +57,26 @@
       "sha256": "206d4e2e3d65f578cefc41ecfadc7d1f0310271d7965fe6b3aa05892369868e8"
     },
     {
-      "path": "projects/pixel/faruxue/reference/style_ref/发如雪_去愚.mp4",
-      "url": "https://101.42.37.194/ecyyymv-media/pixel/faruxue/reference/style_ref/发如雪_去愚.mp4",
+      "path": "projects/pixel/reference/发如雪_去愚.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/pixel/reference/发如雪_去愚.mp4",
       "size": 48696730,
       "sha256": "ec9d53a3a799cab016f5a4e8279d6f82d8af7d5fd84eb20222af747fe42167e0"
     },
     {
-      "path": "projects/pixel/faruxue/reference/style_ref/发如雪_周杰伦.mp4",
-      "url": "https://101.42.37.194/ecyyymv-media/pixel/faruxue/reference/style_ref/发如雪_周杰伦.mp4",
+      "path": "projects/pixel/reference/发如雪_周杰伦.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/pixel/reference/发如雪_周杰伦.mp4",
       "size": 48696730,
       "sha256": "ec9d53a3a799cab016f5a4e8279d6f82d8af7d5fd84eb20222af747fe42167e0"
     },
     {
-      "path": "projects/pixel/faruxue/reference/style_ref/发如雪_缘字诀.mp4",
-      "url": "https://101.42.37.194/ecyyymv-media/pixel/faruxue/reference/style_ref/发如雪_缘字诀.mp4",
+      "path": "projects/pixel/reference/发如雪_缘字诀.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/pixel/reference/发如雪_缘字诀.mp4",
       "size": 32138407,
       "sha256": "45adf0cce3bc479949ad4d2db96904903463d6bf443d768f99c368f5a79499fe"
     },
     {
-      "path": "projects/pixel/faruxue/reference/style_ref/这个冬天慢点冷吧.mp4",
-      "url": "https://101.42.37.194/ecyyymv-media/pixel/faruxue/reference/style_ref/这个冬天慢点冷吧.mp4",
+      "path": "projects/pixel/reference/这个冬天慢点冷吧.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/pixel/reference/这个冬天慢点冷吧.mp4",
       "size": 7389475,
       "sha256": "23501ea257ba374358978fc80218d5a0709b7f515955b27c8dd281060b66b2b9"
     },
@@ -135,10 +135,16 @@
       "sha256": "92bd2c9c2ef6a39944fdb3b6db357ea96a7ccef692b5ab8629d94633bdddc634"
     },
     {
-      "path": "projects/papercraft/yuanyouhui/reference/93.MP4",
-      "url": "https://101.42.37.194/ecyyymv-media/papercraft/yuanyouhui/reference/93.MP4",
+      "path": "projects/pixel/reference/93.MP4",
+      "url": "https://101.42.37.194/ecyyymv-media/pixel/reference/93.MP4",
       "size": 45341039,
       "sha256": "acb8d545d2487fa4abd2829c48a013d5a6fb8e345f1c33cfa1d6145a51b23bb2"
+    },
+    {
+      "path": "projects/genshin/reference/沃像只鱼儿在你的荷塘-原神至冬-沃雅妮莎-7690047103938170139.mp4",
+      "url": "https://101.42.37.194/ecyyymv-media/genshin/reference/沃像只鱼儿在你的荷塘-原神至冬-沃雅妮莎-7690047103938170139.mp4",
+      "size": 7027571,
+      "sha256": "952a706284cfd452c6cc4478d51ff02f952a9f61ad0f668796ad513d5f506185"
     }
   ]
 }

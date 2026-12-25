@@ -72,7 +72,7 @@ docs/mv-creation/
 media/manifest.json
 projects/cel/qingtian/
 projects/pixel/faruxue/
-projects/pixel/faruxue/reference/
+projects/pixel/reference/
 ```
 
 尤其要确认：
@@ -87,14 +87,14 @@ projects/pixel/faruxue/reference/
 
 ```bash
 python3 tools/download_media.py qingtian
-python3 tools/download_media.py faruxue
+python3 tools/download_media.py pixel
 ```
 
 下载后检查：
 
 ```bash
 find projects -type f | sort
-du -sh projects/pixel/faruxue/reference projects/cel/qingtian/audio
+du -sh projects/pixel/reference projects/cel/qingtian/audio
 ffprobe 音频或视频文件
 shasum -a 256 文件
 ```

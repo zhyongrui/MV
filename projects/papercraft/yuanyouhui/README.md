@@ -22,7 +22,7 @@
 | `audio/` | 原曲、逐句时间轴（lrc / srt / csv）、[校对说明](audio/校对说明.md) |
 | `sources/MV_assets/` | 最初的素材包（立绘、稻妻场景）及来源 |
 | `sources/official/` | 从原神 Wiki 下载的原图，`sources.json` 记录每张的来源链接 |
-| `reference/` | 参考视频《发如雪》像素风 MV、原始 zip（不进版本库） |
+| `reference/` | 园游会项目自身的 PV 和素材来源记录 |
 | `mv/` | HyperFrames 工程，`index.html` 里的 `SCENES` 是场景表 |
 
 ## 歌词定稿说明
