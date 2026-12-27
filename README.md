@@ -26,6 +26,7 @@
 | [projects/ink-wash](projects/ink-wash/) | 中国水墨长卷和国风绘本风格参考 | 《八千里路明月照_水墨版》和《蹦蹦哒》两个参考项目 |
 | [projects/ink-wash/bengbengda-reference](projects/ink-wash/bengbengda-reference/) | 水墨绘本／国风奇趣动画参考 | 《蹦蹦哒》视频，供后续水墨绘本、动物拟人和古镇横向叙事参考 |
 | [projects/cinematic-3d/resilient-reference](projects/cinematic-3d/resilient-reference/) | 暗色电影感 3D 叙事参考 | 《常常觉得自己不够坚韧》视频，供后续雨夜城市、克制表演和引语字幕构图参考 |
+| [projects/painterly/paint-splash-sketch-reference](projects/painterly/paint-splash-sketch-reference/) | 彩色颜料显色手绘风参考 | 黑白线稿、厚涂颜料、飞溅显色和连续穿行镜头，供艺术涂料广告感 MV 参考 |
 
 ## 目录约定
 
