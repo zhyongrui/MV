@@ -4,4 +4,4 @@
 
 当前参考项目：[paint-splash-sketch-reference](paint-splash-sketch-reference/)。
 
-当前制作项目：[东风破](dongfengpo/)与[青花瓷](qinghuaci/prompts/mv-director-painterly.md)，均使用这套风格制作完整 MV。
+制作项目：[东风破](dongfengpo/)、[青花瓷](qinghuaci/)和[愿与愁](yuanyuchou/)。
