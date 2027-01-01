@@ -25,17 +25,20 @@ projects/**/reference/**/*.jpg
 projects/**/reference/**/*.jpeg
 projects/**/reference/**/*.webp
 projects/**/reference/**/*.gif
-projects/**/audio/**/*.mp3
-projects/**/audio/**/*.wav
-projects/**/audio/**/*.flac
-projects/**/mv/assets/**/*.mp3
-projects/**/mv/assets/**/*.wav
-projects/**/mv/assets/**/*.flac
-projects/**/*.mp3
-projects/**/*.wav
-projects/**/*.flac
-projects/**/*.m4a
-projects/**/*.aac
+# 音频只保存在本地
+*.[mM][pP]3
+*.[wW][aA][vV]
+*.[fF][lL][aA][cC]
+*.[mM]4[aAbB]
+*.[aA][aA][cC]
+*.[aA][iI][fF]
+*.[aA][iI][fF][fF]
+*.[oO][gG][gG]
+*.[oO][gG][aA]
+*.[oO][pP][uU][sS]
+*.[wW][mM][aA]
+*.[mM][iI][dD]
+*.[mM][iI][dD][iI]
 
 # 例外：工程里用到的短视频片段要进版本库
 !projects/*/mv/assets/**/*.mp4
@@ -45,11 +48,15 @@ projects/**/*.aac
 !projects/ink-wash/bengbengda-reference/reference/*.mp4
 !projects/ink-wash/qianli-mingyue-reference/reference/*.mp4
 
-# 封面 4K 原图可由 cover.html 重新导出
-projects/*/cover/*_4K.png
-
-# 园游会：用户提供的原始音频随项目同步，由 Git LFS 管理
-!projects/papercraft/yuanyouhui/audio/**/*.mp3
+# 封面交付图只保存在本地，封面源码和导出脚本可提交
+**/cover/**/*.[pP][nN][gG]
+**/cover/**/*.[jJ][pP][gG]
+**/cover/**/*.[jJ][pP][eE][gG]
+**/cover/**/*.[wW][eE][bB][pP]
+**/cover/**/*.[gG][iI][fF]
+**/cover/**/*.[aA][vV][iI][fF]
+**/cover/**/*.[sS][vV][gG]
+**/cover/**/*.[pP][dD][fF]
 
 # 发如雪：完整素材库随项目同步，二进制文件由 Git LFS 管理
 !projects/pixel/faruxue/sources/**/*.png
@@ -57,20 +64,8 @@ projects/*/cover/*_4K.png
 !projects/pixel/faruxue/sources/**/*.jpeg
 !projects/pixel/faruxue/sources/**/*.webp
 !projects/pixel/faruxue/reference/official_pv/**/*.mp4
-!projects/pixel/faruxue/audio/**/*.mp3
 
-# 晴天：用户提供的原始音频，是否提交按项目决定
-!projects/unassigned/qingtian/audio/**/*.mp3
-
-# 稻香：用户提供的原始音频随项目同步，由 Git LFS 管理
-!projects/unassigned/daoxiang/audio/**/*.mp3
-
-# 所有项目：歌曲音频和参考视频随项目同步，由 Git LFS 管理
-!projects/**/audio/**/*.mp3
-!projects/**/audio/**/*.wav
-!projects/**/audio/**/*.flac
-!projects/**/audio/**/*.m4a
-!projects/**/audio/**/*.aac
+# 参考视频按项目约定同步
 !projects/**/reference/**/*.mp4
 !projects/**/reference/**/*.mov
 
@@ -78,7 +73,10 @@ projects/*/cover/*_4K.png
 projects/pixel/faruxue/reference/style_ref/*.mp4
 projects/pixel/faruxue/reference/style_ref/*.mov
 
-# 泪海：足球素材不进版本库；歌曲音频仍按上面的规则同步
+# 泪海：足球素材不进版本库
 projects/pixel/leihai/reference/**/*.mp4
 projects/pixel/leihai/reference/**/*.mov
+
+# 审查目录中的封面对照图也属于封面导出
+**/review/cover-check-*.jpg
 

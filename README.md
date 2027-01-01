@@ -8,7 +8,7 @@
 新片策划与提示词见 [MV 创作手册](docs/mv-creation/README.md)：含六步流程、截图提示词卡片和可复制的项目模板。
 后续制作 AI 还应遵循 [AI 协作与审美决策](docs/mv-creation/AI协作与审美决策.md)：先做出版本，再沉淀 skill；AI 负责研究实现，人负责目标、审美和取舍。
 代码动画 MV 的 skill 已收录在 [skills/music-mv/SKILL.md](skills/music-mv/SKILL.md)，来源为 [Win-Hao/music-mv](https://github.com/Win-Hao/music-mv)，版本与使用方式见 [来源说明](skills/music-mv/UPSTREAM.md)。
-发布到 public 的 `MV` 仓库时，提交代码、分镜、配置和必要的工程素材；原始音频和大多数来源素材库、参考视频留在本地并由 `.gitignore` 排除。已经选定为跨项目风格参考的少量视频可以按项目说明加入 Git LFS。项目 README 仍记录素材来源和使用范围。
+发布时提交代码、分镜、配置和必要的工程素材。音频和封面导出图只留在本地。项目 README 记录所需素材的本地路径、来源和使用范围。
 
 可复用的外部工具和 agent skill 集中放在 [外部项目索引](external/README.md)，机器可检索的项目记录在 [external/catalog.yaml](external/catalog.yaml)。开始新的动画或视觉项目时，先按标签和用途查这个索引。
 
@@ -49,18 +49,13 @@ docs/                       制作经验与踩坑记录
 
 ## 不进版本库的东西
 
-见 [.gitignore](.gitignore)，主要是：
+- **音频**只在本地准备，包括原曲、参考音轨、配乐、配音、音效、分轨和渲染用的音频。所有项目均适用，Git LFS 也不能用于提交音频。歌词、字幕和时间轴文本正常提交。
+- **封面导出图**只在本地保存，统一放到项目的 `cover/` 目录。所有尺寸都适用，包括预览、对照图和最终版。封面代码、排版模板、导出脚本和说明可提交。
+- **成片、缓存和压缩包**保存在本地。参考视频和工程用到的短视频片段按项目约定处理。见 [.gitignore](.gitignore)。
 
-- 所有 mp4、mov 和 zip，包括渲染出的成片和参考视频。成片随时可以重新渲染。
-- `sources/` 和工程缓存里的原图、原始音频和视频。大多数媒体由外部媒体服务器按 `media/manifest.json` 提供。
+克隆后，按项目 README 在本地补齐音频再渲染。部分参考素材由 `media/manifest.json` 登记，可用 `python3 tools/download_media.py <项目>` 获取。纳入版本库的工程图片和视频片段使用 Git LFS。见 [.gitattributes](.gitattributes)。
 
-所以克隆下来后，每个 `projects/<style>/<song>/mv/` 都能直接预览和渲染；需要的外部媒体用 `python3 tools/download_media.py <song>` 下载。
-
-《发如雪》项目例外：原始音频、下载图片、完整参考视频和浏览页缩略图也通过 Git LFS 同步，便于协作时继续筛选素材。
-《稻香》项目的原始音频也通过 Git LFS 同步；LRC 作为文本文件正常提交。
-《泪海》项目的原始音频、用户提供的参考音画与关键帧也通过 Git LFS 同步；LRC 与分析文档作为文本文件正常提交。
-
-图片、音频和工程用到的视频片段走 **Git LFS**（见 [.gitattributes](.gitattributes)）。克隆前先装好 `git lfs`（`brew install git-lfs && git lfs install`），否则拿到的只是指针文件。
+提交前用 `git diff --cached --name-only` 检查暂存文件，确认没有音频或封面导出图。
 
 ## 通用工具
 
